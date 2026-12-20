@@ -21,6 +21,7 @@ function drawDetail() {
     ["Nearby", nearby.length ? `${plural(nearby.length)} within ${NEARBY_KM} km` : `No others within ${NEARBY_KM} km`,
       nearby.length ? `${stronger ? fmtN(stronger) : "None"} stronger than this one, in this period` : "In this period"],
     ["Felt by", q.felt ? `${fmtN(q.felt)} ${q.felt === 1 ? "person" : "people"}` : "No reports", "Reports sent to the USGS"],
+    ...(state.home ? [["From you", `${fmtN(Math.round(Core.distanceKm(q, state.home)))} km`]] : []),
     ["Location", `${degrees(q.lat, "N", "S")}, ${degrees(q.lon, "E", "W")}`],
   ];
 

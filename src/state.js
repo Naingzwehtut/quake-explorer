@@ -23,7 +23,8 @@ const state = {
   period: null, // what is loaded, see Core.readPeriod
   quakes: [], loadedAt: 0, extent: null, range: null, minMag: 4.5,
   depths: new Set(DEPTHS.map((d) => d.id)),
-  selected: null, hovered: null, playing: null, near: null, // when set, only quakes around this one are shown
+  selected: null, hovered: null, playing: null, home: null, // the reader's position, kept in this page only
+  near: null, // when set, only quakes around this one are shown
   listAll: false, showPlates: true,
   query: "", sort: "strongest",
   picked: false, // true once the reader chooses a quake, so it belongs in the link

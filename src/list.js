@@ -2,7 +2,8 @@
 
 function drawList() {
   // `shown` is already strongest first.
-  const ordered = state.sort === "latest" ? d3.sort(shown, (q) => -q.time) : shown;
+  const ordered = state.sort === "latest" ? d3.sort(shown, (q) => -q.time)
+    : state.sort === "nearest" ? d3.sort(shown, (q) => Core.distanceKm(q, state.home)) : shown;
   const top = ordered.slice(0, state.listAll ? LIST_LONG : LIST_SHORT);
   d3.selectAll("#sort button").attr("aria-pressed", function () { return this.dataset.sort === state.sort; });
   $("more").hidden = shown.length <= LIST_SHORT;
@@ -24,11 +25,12 @@ function drawList() {
     btn.append("i").style("background", (q) => `var(--${q.cls})`);
     btn.append("b").text((q) => q.mag.toFixed(1));
     const text = btn.append("span").attr("title", (q) => q.place).text((q) => q.place);
-    text.append("small").text((q) => `${fmtTime(q.time)}, ${Math.round(q.depth)} km deep`);
+    text.append("small");
     li.filter((q) => q.url).append("a").attr("href", (q) => q.url).attr("target", "_blank").attr("rel", "noopener")
       .attr("aria-label", (q) => `USGS page for ${q.place}`).text("USGS");
     return li;
-  }).order();
+  }).order().select("small").text((q) => `${fmtTime(q.time)}, ${state.sort === "nearest"
+    ? `${fmtN(Math.round(Core.distanceKm(q, state.home)))} km away` : `${Math.round(q.depth)} km deep`}`);
   markSelected();
 }
 const markSelected = () =>

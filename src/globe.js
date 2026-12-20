@@ -73,6 +73,15 @@ function paint() {
     ctx.fillStyle = colors[q.cls]; ctx.fill();
     ctx.strokeStyle = colors.page; ctx.lineWidth = r > 4 ? 1.25 : 0.5; ctx.stroke();
   }
+  const home = state.home && locate(state.home);
+  if (home) { // a small cross, so it can't be mistaken for a quake
+    ctx.beginPath();
+    ctx.moveTo(home[0] - 7, home[1]); ctx.lineTo(home[0] + 7, home[1]);
+    ctx.moveTo(home[0], home[1] - 7); ctx.lineTo(home[0], home[1] + 7);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = colors.page; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = colors.ink; ctx.lineWidth = 2; ctx.stroke();
+  }
   for (const q of new Set([state.selected, state.hovered])) {
     const p = q && shown.includes(q) && locate(q);
     if (!p) continue;

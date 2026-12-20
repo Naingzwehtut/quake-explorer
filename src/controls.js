@@ -22,6 +22,27 @@ const passes = (q) => q.mag >= state.minMag && state.depths.has(q.cls)
   && (!state.near || Core.distanceKm(q, state.near) <= NEARBY_KM)
   && (!state.query || q.search.includes(Core.fold(state.query)));
 
+function setSort(sort) {
+  if (sort === "nearest" && !state.home) return findHome();
+  state.sort = sort;
+  drawList();
+}
+
+// Asks the browser where the reader is. The position never leaves the page.
+function findHome() {
+  const failed = (reason) => { $("notice").textContent = `Can't sort by nearest: ${reason}`; };
+  if (!navigator.geolocation) return failed("this browser can't share your location.");
+  $("notice").textContent = "Finding your location…";
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    $("notice").textContent = "";
+    state.home = { lon: coords.longitude, lat: coords.latitude };
+    setSort("nearest");
+    drawDetail();
+    flyTo(state.home);
+  }, (err) => failed(err.code === 1 ? "location access is blocked for this page." : "your location couldn't be found."),
+  { timeout: 15000, maximumAge: 600000 });
+}
+
 function setNear(q) {
   state.near = q;
   drawTimeline();
@@ -110,7 +131,7 @@ function setupFilters() {
   $("plates").onclick = () => { state.showPlates = !state.showPlates; update(); };
   $("play").onclick = play;
   $("search").oninput = (e) => setQuery(e.target.value);
-  d3.selectAll("#sort button").on("click", function () { state.sort = this.dataset.sort; drawList(); });
+  d3.selectAll("#sort button").on("click", function () { setSort(this.dataset.sort); });
   $("csv").onclick = downloadCsv;
   $("image").onclick = saveImage;
   $("more").onclick = () => { state.listAll = !state.listAll; drawList(); };
