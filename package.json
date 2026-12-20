@@ -1,0 +1,9 @@
+{
+  "name": "quake-explorer",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Earthquakes since 1900 on a realistic, interactive globe",
+  "scripts": {
+    "test": "node --test"
+  }
+}

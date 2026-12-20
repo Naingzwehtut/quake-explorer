@@ -1,21 +1,5 @@
 // Loads earthquakes from the USGS, with a saved copy as a fallback.
 
-function parse(geojson) {
-  return geojson.features
-    .filter((f) => f.properties.type === "earthquake" && f.properties.mag != null)
-    .map((f) => {
-      const [lon, lat, depth] = f.geometry.coordinates;
-      const p = f.properties;
-      return {
-        id: f.id, lon, lat, depth: Math.max(0, depth ?? 0),
-        mag: Math.round(p.mag * 10) / 10,
-        place: p.place || "Unknown location", time: p.time, felt: p.felt || 0,
-        url: String(p.url).startsWith("https://earthquake.usgs.gov/") ? p.url : null,
-        cls: depth < 70 ? "shallow" : depth <= 300 ? "mid" : "deep",
-      };
-    });
-}
-
 async function fetchFeed() {
   const res = await fetch(FEED, { signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`Feed returned ${res.status}`);
@@ -49,7 +33,7 @@ async function load() {
 
 function useData(data, live) {
   const end = data.metadata.generated;
-  state.quakes = parse(data);
+  state.quakes = Core.parseQuakes(data);
   state.extent = [end - 30 * DAY, end];
   state.loadedAt = Date.now();
   $("status").textContent = live
