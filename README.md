@@ -15,10 +15,13 @@ Earthquakes since 1900 on a realistic, interactive globe, built with D3 and WebG
 - **Globe:** satellite Earth with terrain shading, city lights, and day and night
 - **Plates:** tectonic plate boundaries, which can be switched off
 - **Details:** energy, nearest plate boundary, depth, nearby quakes and felt reports for any quake
+- **Aftershocks:** a chart of the quakes around any quake, and a filter to show only those
+- **Nearest to you:** sort by distance from your location, which never leaves the page
 - **Analysis:** charts of magnitude, place, depth and energy for the quakes being shown
 - **Filters:** search by place, or narrow by time, magnitude and depth
 - **Replay:** Play runs through the selected window, with a ripple as each quake happens
-- **Sharing:** the address always holds the exact view, and the quakes shown can be saved as CSV
+- **Sharing:** the address always holds the exact view, and the quakes shown can be saved as CSV, or the globe as an image
+- **App:** install it from the browser; it also opens without a connection, with saved data
 
 Keyboard: Space plays or stops, Escape clears the selection, arrow keys turn the focused globe.
 
@@ -44,8 +47,10 @@ npm test
 | `src/timeline.js` | The bar chart and its draggable window |
 | `src/list.js`, `src/detail.js` | The right-hand column |
 | `src/analysis.js` | The four charts below the globe |
+| `src/image.js` | Saving the globe as a picture |
 | `src/links.js` | Reading and writing the address |
-| `src/controls.js` | Filters, replay, shortcuts and CSV |
+| `src/controls.js` | Filters, replay, shortcuts, location and CSV |
+| `sw.js` | Offline use. List any new script here; a test checks it. |
 
 The files are plain scripts rather than modules, because browsers block modules on pages opened from disk.
 

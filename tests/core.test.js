@@ -125,3 +125,13 @@ test("the plate data is complete and puts Tohoku near the Pacific boundary", () 
   const near = Core.nearestBoundary({ lon: 142.37, lat: 38.3 }, lines);
   assert.ok(near.plates.includes("PA") && near.km < 250);
 });
+
+test("the offline file list matches the scripts on the page", () => {
+  const { readFileSync, existsSync } = require("node:fs");
+  const root = `${__dirname}/../`;
+  const source = readFileSync(`${root}sw.js`, "utf8");
+  const files = new Function("self", `${source}; return FILES;`)({ addEventListener() {} });
+  const scripts = [...readFileSync(`${root}index.html`, "utf8").matchAll(/<script src="(.+?)"/g)].map((m) => m[1]);
+  for (const script of scripts) assert.ok(files.includes(script), `${script} is missing from sw.js`);
+  for (const file of files) assert.ok(existsSync(root + file), `${file} doesn't exist`);
+});

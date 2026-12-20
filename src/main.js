@@ -1,6 +1,10 @@
 // Starts the page.
 
 (async function start() {
+  // Offline use needs a web address; a page opened from disk works offline already.
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+    navigator.serviceWorker.register("sw.js").catch((err) => console.warn("Offline use is unavailable:", err));
+
   readColors();
   setupGlobe();
   layoutGlobe();
