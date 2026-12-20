@@ -40,15 +40,31 @@ function parse(geojson) {
     });
 }
 
+async function fetchFeed() {
+  const res = await fetch(FEED, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error(`Feed returned ${res.status}`);
+  return res.json();
+}
+
+// The saved copy is large, so it is only downloaded when it's needed. A script
+// tag is used because fetch can't read local files.
+function loadSnapshot() {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "data/snapshot.js";
+    script.onload = () => resolve(window.QUAKE_SNAPSHOT);
+    script.onerror = () => reject(new Error("The saved copy failed to load"));
+    document.head.append(script);
+  });
+}
+
 async function load() {
   let data, live = true;
   try {
-    const res = await fetch(FEED, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`Feed returned ${res.status}`);
-    data = await res.json();
+    data = await fetchFeed();
   } catch (err) {
     console.warn("Live feed unavailable, using the saved copy:", err);
-    data = window.QUAKE_SNAPSHOT;
+    data = await loadSnapshot();
     live = false;
   }
   const end = data.metadata.generated;
