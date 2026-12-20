@@ -112,6 +112,7 @@ function setupFilters() {
   $("search").oninput = (e) => setQuery(e.target.value);
   d3.selectAll("#sort button").on("click", function () { state.sort = this.dataset.sort; drawList(); });
   $("csv").onclick = downloadCsv;
+  $("image").onclick = saveImage;
   $("more").onclick = () => { state.listAll = !state.listAll; drawList(); };
 }
 
@@ -129,11 +130,7 @@ function downloadCsv() {
     time_utc: new Date(q.time).toISOString(), magnitude: q.mag, depth_km: q.depth,
     latitude: q.lat, longitude: q.lon, place: q.place, usgs_url: q.url ?? "",
   })), ["time_utc", "magnitude", "depth_km", "latitude", "longitude", "place", "usgs_url"]);
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv" })); // the mark makes Excel read accents correctly
-  link.download = "quakes.csv";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  saveFile(new Blob(["\ufeff", csv], { type: "text/csv" }), "quakes.csv"); // the mark makes Excel read accents correctly
 }
 
 function readColors() {

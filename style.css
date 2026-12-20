@@ -118,7 +118,7 @@ svg text.val { fill: var(--ink); }
 
 footer { padding: 20px 32px 32px; color: var(--ink-2); font-size: 13px; }
 footer p { max-width: 85ch; margin-bottom: 8px; font-size: 13px; }
-#csv { text-decoration: underline; text-underline-offset: 3px; }
+footer .links { border: 0; flex-wrap: wrap; gap: 4px 24px; }
 #csv:disabled { opacity: .5; cursor: default; }
 summary { cursor: pointer; }
 table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
