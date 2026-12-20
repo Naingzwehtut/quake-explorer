@@ -64,7 +64,8 @@ function showView(link) {
   showPeriod();
   setQuery((link.get("q") ?? "").slice(0, 80));
   const linked = shown.find((q) => q.id === link.get("quake"));
-  state.selected = linked ?? shown[0] ?? null;
+  const { focus } = state.period;
+  state.selected = linked ?? shown.find((q) => focus && q.search.includes(focus)) ?? shown[0] ?? null;
   state.picked = Boolean(linked);
   markSelected();
   drawDetail();

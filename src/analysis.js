@@ -101,7 +101,7 @@ function drawEnergy() {
   labels(svg, "ytick", ticks.map((t) => ({ x: left - 8, y: y(t), dy: "0.35em", anchor: "end", text: compactTons(t) })));
   const span = (state.range[1] - state.range[0]) / DAY;
   const tick = d3.timeFormat(span > 4 * 365 ? "%Y" : span > 120 ? "%b %Y" : span > 3 ? "%b %-d" : "%H:%M");
-  const at = x.ticks(Math.max(2, Math.floor(W / 130))).filter((t) => x(t) > left + 16 && x(t) < W - 22);
+  const at = x.ticks(Math.max(2, Math.floor(W / 90))).filter((t) => x(t) > left + 16 && x(t) < W - 22);
   labels(svg, "tick", at.map((t) => ({ x: x(t), y: H - 4, text: tick(t) })));
   const line = d3.line((s) => x(s.time), (s) => y(s.total)).curve(d3.curveStepAfter);
   svg.selectAll("path").data([0]).join("path").attr("fill", "none").attr("stroke", "var(--bar)").attr("stroke-width", 2)

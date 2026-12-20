@@ -50,11 +50,12 @@ const Core = (() => {
   const distanceKm = (a, b) => d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371;
 
   // Days are UTC, and the end day is included. An end of null means today.
-  // The ones without a floor get it from their length.
+  // The ones without a floor get it from their length. `focus` names the place to
+  // show first when the strongest quake of the period happened somewhere else.
   const PERIODS = [
     { id: "live", label: "Past 30 days, live" },
     { id: "turkiye-2023", label: "Türkiye and Syria, 2023", start: "2023-02-01", end: "2023-03-02" },
-    { id: "ridgecrest-2019", label: "Ridgecrest, California, 2019", start: "2019-07-01", end: "2019-07-31" },
+    { id: "ridgecrest-2019", label: "Ridgecrest, California, 2019", start: "2019-07-01", end: "2019-07-31", focus: "california" },
     { id: "tohoku-2011", label: "Tōhoku, Japan, 2011", start: "2011-03-01", end: "2011-04-15", floor: 4.5 },
     { id: "maule-2010", label: "Maule, Chile, 2010", start: "2010-02-15", end: "2010-03-31", floor: 4.5 },
     { id: "sumatra-2004", label: "Sumatra, Indonesia, 2004", start: "2004-12-15", end: "2005-01-31", floor: 4.5 },
@@ -73,10 +74,10 @@ const Core = (() => {
     return Number.isFinite(t) && new Date(t).toISOString().startsWith(text) ? t : NaN;
   }
 
-  function makePeriod({ id = "custom", label, start, end, floor }, now) {
+  function makePeriod({ id = "custom", label, start, end, floor, focus }, now) {
     const from = parseDay(start), to = end === null ? now : Math.min(now, parseDay(end) + DAY_MS);
     if (!(from >= Date.UTC(1900, 0, 1) && from < to)) return null;
-    return { id, label: label ?? `${start} to ${end}`, start, end, from, to, floor: floor ?? floorFor((to - from) / DAY_MS) };
+    return { id, focus, label: label ?? `${start} to ${end}`, start, end, from, to, floor: floor ?? floorFor((to - from) / DAY_MS) };
   }
 
   // Reads ?period=... or ?start=...&end=... and falls back to the live feed.
