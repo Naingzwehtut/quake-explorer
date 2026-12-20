@@ -1,5 +1,6 @@
 const FEED = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_month.geojson";
 const DAY = 864e5;
+const REFRESH_MS = 5 * 60e3;
 const PLAY_MS = 18000; // time taken to replay the full month
 const DEPTHS = [
   { id: "shallow", label: "Shallow, under 70 km" },
@@ -14,7 +15,7 @@ const $ = (id) => document.getElementById(id);
 const plural = (n) => `${fmtN(n)} ${n === 1 ? "quake" : "quakes"}`;
 
 const state = {
-  quakes: [], extent: null, range: null, minMag: 4.5,
+  quakes: [], loadedAt: 0, extent: null, range: null, minMag: 4.5,
   depths: new Set(DEPTHS.map((d) => d.id)),
   selected: null, hovered: null, playing: null, listAll: false,
 };
@@ -67,13 +68,46 @@ async function load() {
     data = await loadSnapshot();
     live = false;
   }
+  useData(data, live);
+  state.range = [...state.extent];
+}
+
+function useData(data, live) {
   const end = data.metadata.generated;
   state.quakes = parse(data);
   state.extent = [end - 30 * DAY, end];
-  state.range = [...state.extent];
+  state.loadedAt = Date.now();
   $("status").textContent = live
     ? `Live, updated ${fmtTime(end)}.`
     : `Live feed unavailable. Showing a saved copy from ${d3.timeFormat("%b %-d, %Y")(end)}.`;
+}
+
+// Fetch new quakes without disturbing the view. Skipped while the reader is
+// replaying, dragging or moving through the list; the next check picks it up.
+async function refresh() {
+  const busy = () => document.hidden || state.playing || canvas.classList.contains("dragging")
+    || $("list").contains(document.activeElement);
+  if (busy() || Date.now() - state.loadedAt < REFRESH_MS) return;
+  let data;
+  try {
+    data = await fetchFeed();
+  } catch (err) {
+    return console.warn("Refresh failed, keeping the current data:", err);
+  }
+  if (busy() || data.metadata.generated <= state.extent[1]) return;
+
+  const [a, b] = state.range, [, oldEnd] = state.extent;
+  const selectedId = state.selected?.id;
+  useData(data, true);
+  const [start, end] = state.extent;
+  // A window that reached "now" keeps its length and follows; a past one stays put.
+  state.range = b === oldEnd ? [end - (b - a), end] : [Math.max(a, start), Math.max(b, start)];
+  if (state.range[0] === state.range[1]) state.range = [start, end];
+  state.selected = state.quakes.find((q) => q.id === selectedId) ?? null;
+  state.hovered = null;
+  $("list").replaceChildren(); // magnitudes and places may have been revised
+  drawTimeline();
+  update();
 }
 
 /* ---------- tooltip ---------- */
@@ -439,6 +473,9 @@ function readColors() {
   drawTimeline();
   update();
   if (shown.length) { state.selected = shown[0]; markSelected(); flyTo(shown[0]); }
+
+  setInterval(refresh, 30e3); // only fetches once the data is old enough
+  document.addEventListener("visibilitychange", refresh);
 
   let width = innerWidth;
   new ResizeObserver(() => layoutGlobe()).observe(canvas);
