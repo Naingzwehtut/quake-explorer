@@ -69,6 +69,8 @@ svg text { fill: var(--ink-2); font: 12px system-ui, -apple-system, "Segoe UI", 
 
 footer { padding: 20px 32px 32px; color: var(--ink-2); font-size: 13px; }
 footer p { max-width: 85ch; margin-bottom: 8px; font-size: 13px; }
+#csv { text-decoration: underline; text-underline-offset: 3px; }
+#csv:disabled { opacity: .5; cursor: default; }
 summary { cursor: pointer; }
 table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; font-weight: 400; padding: 4px 32px 4px 0; border-bottom: 1px solid var(--line); }

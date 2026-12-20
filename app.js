@@ -395,6 +395,7 @@ function pick(q) {
 
 function drawSummary() {
   $("count").textContent = fmtN(shown.length);
+  $("csv").disabled = !shown.length;
   $("summary").textContent = shown.length
     ? `${shown.length === 1 ? "earthquake" : "earthquakes"} of M${state.minMag} or more. The strongest was M${shown[0].mag.toFixed(1)}.`
     : "earthquakes match these filters.";
@@ -506,6 +507,7 @@ function setupFilters() {
   chip.append("i").style("background", (d) => `var(--${d.id})`);
   chip.append("span").text((d) => d.label);
   $("play").onclick = play;
+  $("csv").onclick = downloadCsv;
   $("more").onclick = () => { state.listAll = !state.listAll; drawList(); };
 }
 
@@ -516,6 +518,18 @@ function setupShortcuts() {
     if (e.key === " " && !e.target.closest("button, a, summary")) { e.preventDefault(); if (!e.repeat) play(); }
     else if (e.key === "Escape") { hideTip(); pick(null); }
   });
+}
+
+function downloadCsv() {
+  const csv = d3.csvFormat(shown.map((q) => ({
+    time_utc: new Date(q.time).toISOString(), magnitude: q.mag, depth_km: q.depth,
+    latitude: q.lat, longitude: q.lon, place: q.place, usgs_url: q.url ?? "",
+  })), ["time_utc", "magnitude", "depth_km", "latitude", "longitude", "place", "usgs_url"]);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv" })); // the mark makes Excel read accents correctly
+  link.download = "quakes.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 function readColors() {
