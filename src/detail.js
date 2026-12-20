@@ -12,9 +12,12 @@ function drawDetail() {
 
   const nearby = state.quakes.filter((o) => o !== q && Core.distanceKm(o, q) <= NEARBY_KM);
   const stronger = nearby.filter((o) => o.mag > q.mag).length;
+  const boundary = Core.nearestBoundary(q, PLATES.lines);
   const facts = [
     ["When", `${fmtTime(q.time)} your time`, fmtUtc(q.time)],
     ["Depth", `${fmtN(Math.round(q.depth))} km`, { shallow: "Shallow", mid: "Intermediate", deep: "Deep" }[q.cls]],
+    ["Plates", `${boundary.km < 1 ? "Under 1" : fmtN(Math.round(boundary.km))} km from a boundary`,
+      `Between the ${boundary.plates.map((code) => PLATES.names[code]).join(" and ")} plates`],
     ["Energy", `About ${Core.formatTons(Core.energyTons(q.mag))} of TNT`, "Estimated from the magnitude"],
     ["Nearby", nearby.length ? `${plural(nearby.length)} within ${NEARBY_KM} km` : `No others within ${NEARBY_KM} km`,
       nearby.length ? `${stronger ? fmtN(stronger) : "None"} stronger than this one, in this period` : "In this period"],
