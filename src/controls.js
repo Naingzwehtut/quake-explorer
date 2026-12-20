@@ -1,5 +1,22 @@
 // Filters, replay, shortcuts and the CSV download.
 
+// Matches the controls to the loaded period.
+function showPeriod() {
+  const { id, floor, start, end } = state.period;
+  $("period").value = id;
+  $("range").hidden = !isLive();
+  $("dates").hidden = id !== "custom";
+  if (id === "custom") { $("start").value = start; $("end").value = end; }
+  d3.select("#mag").selectAll("button").data(Core.magnitudeChoices(floor)).join("button")
+    .text((m) => `M${m}+`)
+    .on("click", (e, m) => { state.minMag = m; drawTimeline(); update(); });
+}
+
+async function choosePeriod(link) {
+  if (await loadPeriod(Core.readPeriod(link, Date.now()))) showView(new URLSearchParams());
+  else if (state.period && !document.body.classList.contains("loading")) showPeriod();
+}
+
 const passes = (q) => q.mag >= state.minMag && state.depths.has(q.cls)
   && (!state.query || q.search.includes(Core.fold(state.query)));
 
@@ -20,7 +37,7 @@ function update(moveBrush = true) {
   d3.selectAll("#range button").attr("aria-pressed", function () {
     return b === state.extent[1] && a === b - this.dataset.days * DAY;
   });
-  d3.selectAll("#mag button").attr("aria-pressed", function () { return +this.dataset.mag === state.minMag; });
+  d3.selectAll("#mag button").attr("aria-pressed", (m) => m === state.minMag);
   d3.selectAll("#depth button").attr("aria-pressed", (d) => state.depths.has(d.id));
   draw();
   saveLink();
@@ -33,10 +50,11 @@ function stopPlay() {
 }
 
 function play() {
+  if (!state.period) return;
   if (state.playing) { stopPlay(); state.range = state.replay; return update(); }
   const [a, b] = state.range;
   state.replay = [a, b]; // put back if the replay is stopped early
-  const ms = Math.max(4000, PLAY_MS * (b - a) / (30 * DAY));
+  const ms = Math.max(4000, PLAY_MS * (b - a) / (state.extent[1] - state.extent[0]));
   let last = -Infinity;
   $("play").textContent = "Stop";
   state.playing = d3.timer((t) => {
@@ -53,11 +71,21 @@ function setupFilters() {
     state.range = [state.extent[1] - this.dataset.days * DAY, state.extent[1]];
     update();
   });
-  d3.selectAll("#mag button").on("click", function () {
-    state.minMag = +this.dataset.mag;
-    drawTimeline();
-    update();
-  });
+  const today = new Date().toISOString().slice(0, 10);
+  $("start").max = $("end").max = today;
+  d3.select("#period").selectAll("option").data([...Core.PERIODS, { id: "custom", label: "Choose dates…" }]).join("option")
+    .attr("value", (p) => p.id).text((p) => p.label);
+  $("period").onchange = (e) => {
+    $("dates").hidden = e.target.value !== "custom";
+    if (e.target.value === "custom") $("start").focus();
+    else choosePeriod(new URLSearchParams({ period: e.target.value }));
+  };
+  $("dates").onsubmit = (e) => {
+    e.preventDefault();
+    const start = $("start").value, end = $("end").value;
+    if (start > end) { $("notice").textContent = "The first date must come before the last."; return; }
+    choosePeriod(new URLSearchParams({ start, end }));
+  };
   const chip = d3.select("#depth").selectAll("button").data(DEPTHS).join("button").on("click", (e, d) => {
     state.depths.has(d.id) ? state.depths.delete(d.id) : state.depths.add(d.id);
     drawTimeline();

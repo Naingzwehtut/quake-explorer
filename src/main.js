@@ -4,10 +4,9 @@
   readColors();
   setupGlobe();
   layoutGlobe();
-  await load();
   setupFilters();
   setupShortcuts();
-  openLink();
+  await openLink();
   addEventListener("hashchange", () => { stopPlay(); openLink(); });
 
   setInterval(refresh, 30e3); // only fetches once the data is old enough
@@ -16,7 +15,7 @@
   let width = innerWidth;
   new ResizeObserver(() => layoutGlobe()).observe(canvas);
   addEventListener("resize", () => {
-    if (innerWidth === width) return;
+    if (innerWidth === width || !state.period) return;
     width = innerWidth;
     drawTimeline();
     update();

@@ -63,3 +63,30 @@ test("distanceKm matches a known distance", () => {
   const tokyo = { lon: 139.69, lat: 35.69 }, osaka = { lon: 135.5, lat: 34.69 };
   assert.ok(Math.abs(Core.distanceKm(tokyo, osaka) - 397) < 5);
 });
+
+const NOW = Date.parse("2026-12-21T10:00Z");
+const period = (text) => Core.readPeriod(new URLSearchParams(text), NOW);
+
+test("readPeriod falls back to live for anything invalid", () => {
+  for (const text of ["", "period=nope", "start=2011-01-01", "start=x&end=y", "start=2012-01-01&end=2011-01-01",
+    "start=1850-01-01&end=1900-01-01", "start=2011-02-31&end=2011-04-01", "start=2030-01-01&end=2031-01-01"])
+    assert.equal(period(text).id, "live", text);
+});
+
+test("readPeriod includes the whole end day and stops at now", () => {
+  const past = period("start=2011-03-01&end=2011-03-31");
+  assert.deepEqual([past.id, past.from, past.to], ["custom", Date.parse("2011-03-01Z"), Date.parse("2011-04-01Z")]);
+  assert.equal(period("start=2026-12-01&end=2026-12-21").to, NOW);
+});
+
+test("every built-in period can be opened from its link", () => {
+  for (const { id } of Core.PERIODS) assert.equal(period(`period=${id}`).id, id);
+});
+
+test("longer periods start from larger quakes", () => {
+  assert.deepEqual([30, 365, 3650, 40000].map(Core.floorFor), [2.5, 4.5, 6, 7]);
+});
+
+test("bins get wider as the period grows", () => {
+  assert.deepEqual([30, 365, 3650, 40000].map((d) => Core.binFor(d).unit), ["day", "week", "month", "year"]);
+});

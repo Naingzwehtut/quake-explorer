@@ -13,7 +13,7 @@ const tlIn = tl.append("path").attr("fill", "var(--bar)").attr("clip-path", "url
 const tlAxis = tl.append("g");
 const tlBrush = tl.append("g").attr("class", "brush");
 const TL = { h: 74, top: 2, bottom: 20, left: 0 };
-let tx, days = [];
+let tx, bin, bins = [];
 
 const brush = d3.brushX().on("start brush end", (e) => {
   if (!e.sourceEvent) return; // moved by code, not by the reader
@@ -30,38 +30,40 @@ function drawTimeline() {
   tl.attr("height", H);
   tx = d3.scaleTime(state.extent, [left, W]);
   const pool = state.quakes.filter(passes);
-  const byDay = d3.group(pool, (q) => +d3.timeDay(q.time));
-  days = d3.timeDay.range(d3.timeDay(state.extent[0]), state.extent[1]).map((d) => {
-    const v = byDay.get(+d) ?? [];
-    return { day: d, n: v.length, max: d3.max(v, (q) => q.mag) };
+  bin = Core.binFor((state.extent[1] - state.extent[0]) / DAY, !isLive());
+  const groups = d3.group(pool, (q) => +bin.interval(q.time));
+  bins = bin.interval.range(bin.interval(state.extent[0]), state.extent[1]).map((start) => {
+    const v = groups.get(+start) ?? [];
+    return { start, end: bin.interval.offset(start, 1), n: v.length, max: d3.max(v, (q) => q.mag) };
   });
-  const y = d3.scaleLinear([0, d3.max(days, (d) => d.n) || 1], [base, top]);
-  const bars = days.map((d) => {
-    const x0 = Math.max(left, tx(d.day)), x1 = Math.min(W, tx(d3.timeDay.offset(d.day, 1)));
-    const w = Math.min(10, x1 - x0 - 2);
+  const y = d3.scaleLinear([0, d3.max(bins, (d) => d.n) || 1], [base, top]);
+  const bars = bins.map((d) => {
+    const x0 = Math.max(left, tx(d.start)), x1 = Math.min(W, tx(d.end));
+    const w = Math.min(10, x1 - x0 - (W / bins.length > 5 ? 2 : 0.5));
     return d.n && w > 0 ? column((x0 + x1 - w) / 2, y(d.n), w, base - y(d.n)) : "";
   }).join("");
   tlAll.attr("d", bars);
   tlIn.attr("d", bars);
 
-  // Labels sit under the middle of their day.
-  const every = Math.ceil(days.length / Math.max(2, W / 110));
-  const labelled = days.filter((d, i) => i % every === 0)
-    .map((d) => ({ d: d.day, x: tx(+d.day + DAY / 2) })).filter((t) => t.x > left + 18 && t.x < W - 18);
+  // Labels sit under the middle of their bar.
+  const every = Math.ceil(bins.length / Math.max(2, W / 110));
+  const labelled = bins.filter((d, i) => i % every === 0)
+    .map((d) => ({ d: d.start, x: (tx(d.start) + tx(d.end)) / 2 })).filter((t) => t.x > left + 18 && t.x < W - 18);
   tlAxis.selectAll("text").data(labelled).join("text").attr("x", (t) => t.x).attr("y", H - 6)
-    .attr("text-anchor", "middle").text((t) => d3.timeFormat("%b %-d")(t.d));
+    .attr("text-anchor", "middle").text((t) => bin.tick(t.d));
 
   brush.extent([[left, 0], [W, base]]);
   tlBrush.call(brush);
   tlBrush.on("pointermove.tip", (e) => {
     if (e.buttons) return;
-    const t = +d3.timeDay(tx.invert(d3.pointer(e)[0]));
-    const d = days.find((v) => +v.day === t);
-    if (d) showTip(e.clientX, e.clientY, plural(d.n), [fmtDay(d.day), ...(d.n ? [`Strongest M${d.max.toFixed(1)}`] : [])]);
+    const t = +bin.interval(tx.invert(d3.pointer(e)[0]));
+    const d = bins.find((v) => +v.start === t);
+    if (d) showTip(e.clientX, e.clientY, plural(d.n), [bin.full(d.start), ...(d.n ? [`Strongest M${d.max.toFixed(1)}`] : [])]);
   }).on("pointerleave.tip", hideTip);
 
-  d3.select("#days").selectAll("tr").data(days).join("tr").selectAll("td")
-    .data((d) => [fmtDay(d.day), fmtN(d.n), d.n ? `M${d.max.toFixed(1)}` : "–"]).join("td").text((v) => v);
+  $("bin-name").textContent = `${bin.unit[0].toUpperCase()}${bin.unit.slice(1)}`;
+  d3.select("#bins").selectAll("tr").data(bins).join("tr").selectAll("td")
+    .data((d) => [bin.full(d.start), fmtN(d.n), d.n ? `M${d.max.toFixed(1)}` : "–"]).join("td").text((v) => v);
 }
 
 function drawRange(moveBrush) {
@@ -69,6 +71,6 @@ function drawRange(moveBrush) {
   tlClip.attr("x", a).attr("width", Math.max(0, b - a)).attr("height", TL.h);
   const full = state.range[0] <= state.extent[0] && state.range[1] >= state.extent[1];
   if (moveBrush) tlBrush.call(brush.move, full ? null : [a, b]);
-  $("window").textContent = full ? "Quakes per day. Drag to choose a window"
+  $("window").textContent = full ? `Quakes per ${bin.unit}. Drag to choose a window`
     : `${fmtTime(state.range[0])} to ${fmtTime(state.range[1])}`;
 }

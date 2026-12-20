@@ -52,7 +52,7 @@ function paint() {
     if (!p) continue;
     const r = radius(q.mag);
     if (state.playing) { // ripple for quakes that have just happened
-      const age = (now - q.time) / (1.5 * DAY);
+      const age = (now - q.time) / ((state.extent[1] - state.extent[0]) / 20);
       if (age < 1) {
         ctx.globalAlpha = 1 - age;
         ctx.beginPath(); ctx.arc(p[0], p[1], r + age * (10 + r * 1.6), 0, 7);

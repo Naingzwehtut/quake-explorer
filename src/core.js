@@ -49,7 +49,57 @@ const Core = (() => {
 
   const distanceKm = (a, b) => d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371;
 
-  return { energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  // Days are UTC, and the end day is included. An end of null means today.
+  // The ones without a floor get it from their length.
+  const PERIODS = [
+    { id: "live", label: "Past 30 days, live" },
+    { id: "turkiye-2023", label: "Türkiye and Syria, 2023", start: "2023-02-01", end: "2023-03-02" },
+    { id: "ridgecrest-2019", label: "Ridgecrest, California, 2019", start: "2019-07-01", end: "2019-07-31" },
+    { id: "tohoku-2011", label: "Tōhoku, Japan, 2011", start: "2011-03-01", end: "2011-04-15", floor: 4.5 },
+    { id: "maule-2010", label: "Maule, Chile, 2010", start: "2010-02-15", end: "2010-03-31", floor: 4.5 },
+    { id: "sumatra-2004", label: "Sumatra, Indonesia, 2004", start: "2004-12-15", end: "2005-01-31", floor: 4.5 },
+    { id: "m6-2000", label: "M6 and over since 2000", start: "2000-01-01", end: null, floor: 6 },
+    { id: "m7-1900", label: "M7 and over since 1900", start: "1900-01-01", end: null, floor: 7 },
+  ];
+  const DAY_MS = 864e5;
+
+  // Smallest magnitude to ask for, so a period stays within a few thousand quakes.
+  const floorFor = (days) => (days <= 45 ? 2.5 : days <= 400 ? 4.5 : days <= 31 * 366 ? 6 : 7);
+  const magnitudeChoices = (floor) => ({ 2.5: [2.5, 4.5, 6], 4.5: [4.5, 6, 7], 6: [6, 7, 8], 7: [7, 7.5, 8] })[floor];
+
+  // "2011-03-01" -> milliseconds, or NaN. Rejects dates such as February 31.
+  function parseDay(text) {
+    const t = /^\d{4}-\d\d-\d\d$/.test(text ?? "") ? Date.parse(`${text}T00:00Z`) : NaN;
+    return Number.isFinite(t) && new Date(t).toISOString().startsWith(text) ? t : NaN;
+  }
+
+  function makePeriod({ id = "custom", label, start, end, floor }, now) {
+    const from = parseDay(start), to = end === null ? now : Math.min(now, parseDay(end) + DAY_MS);
+    if (!(from >= Date.UTC(1900, 0, 1) && from < to)) return null;
+    return { id, label: label ?? `${start} to ${end}`, start, end, from, to, floor: floor ?? floorFor((to - from) / DAY_MS) };
+  }
+
+  // Reads ?period=... or ?start=...&end=... and falls back to the live feed.
+  function readPeriod(params, now) {
+    const live = { ...PERIODS[0], floor: 2.5 };
+    const known = PERIODS.find((p) => p.id === params.get("period"));
+    if (known) return known.start ? makePeriod(known, now) : live;
+    return makePeriod({ start: params.get("start"), end: params.get("end") ?? "" }, now) ?? live;
+  }
+
+  // How to group a period for the bar chart. History uses UTC, live uses local time.
+  function binFor(days, utc = true) {
+    const pick = (unit, name, tick, full) => ({
+      unit, interval: d3[(utc ? "utc" : "time") + name],
+      tick: (utc ? d3.utcFormat : d3.timeFormat)(tick), full: (utc ? d3.utcFormat : d3.timeFormat)(full),
+    });
+    if (days <= 62) return pick("day", "Day", "%b %-d", utc ? "%a, %b %-d, %Y" : "%a, %b %-d");
+    if (days <= 400) return pick("week", "Week", "%b %-d", "Week of %b %-d, %Y");
+    if (days <= 12 * 366) return pick("month", "Month", "%b %Y", "%B %Y");
+    return pick("year", "Year", "%Y", "%Y");
+  }
+
+  return { PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

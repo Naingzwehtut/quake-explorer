@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The last 30 days of earthquakes on a realistic, interactive globe.">
+<meta name="description" content="Earthquakes since 1900 on a realistic, interactive globe.">
 <title>Quake Explorer</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#07090c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Quake Explorer">
-<meta property="og:description" content="The last 30 days of earthquakes on a realistic, interactive globe.">
+<meta property="og:description" content="Earthquakes since 1900 on a realistic, interactive globe.">
 <meta property="og:url" content="https://naingzwehtut.github.io/quake-explorer/">
 <meta property="og:image" content="https://naingzwehtut.github.io/quake-explorer/screenshot.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,16 +25,21 @@
   <section class="intro">
     <h1>Quake Explorer</h1>
     <strong id="count">–</strong>
-    <p id="summary">Loading earthquakes…</p>
+    <p id="summary" role="status">Loading earthquakes…</p>
+    <select id="period" aria-label="Period"></select>
+    <form id="dates" hidden>
+      <label>From <input id="start" type="date" min="1900-01-01" required></label>
+      <label>To <input id="end" type="date" min="1900-01-01" required></label>
+      <button>Show</button>
+    </form>
+    <p id="notice" role="alert"></p>
   </section>
 
   <div class="filters" role="group" aria-label="Filters">
     <div id="range" role="group" aria-label="Time range">
       <button data-days="1">24 hours</button><button data-days="7">7 days</button><button data-days="30">30 days</button>
     </div>
-    <div id="mag" role="group" aria-label="Minimum magnitude">
-      <button data-mag="2.5">M2.5+</button><button data-mag="4.5">M4.5+</button><button data-mag="6">M6+</button>
-    </div>
+    <div id="mag" role="group" aria-label="Minimum magnitude"></div>
     <div id="depth" role="group" aria-label="Depth"></div>
     <svg id="size-key" role="img" aria-label="Circle size shows magnitude"></svg>
   </div>
@@ -64,13 +69,13 @@
 </main>
 
 <footer>
-  <p><span id="status"></span> Quakes smaller than about M4.5 are reported mostly for the United States, so M2.5+ overstates activity there. Day and night are shown as of the last update. Times are in your local time zone.</p>
+  <p><span id="status"></span> Quakes smaller than about M4.5 are reported mostly for the United States, so M2.5+ overstates activity there. Day and night are shown for the end of the period. Times are in your local time zone.</p>
   <p>Data: <a href="https://earthquake.usgs.gov/earthquakes/feed/">USGS</a>. Earth imagery: NASA.</p>
   <p>Keyboard: Space plays or stops, Escape clears the selected quake, and arrow keys turn the globe when it is focused.</p>
   <button id="csv">Download the quakes shown (CSV)</button>
   <details>
-    <summary>Daily counts</summary>
-    <table><thead><tr><th>Day</th><th>Quakes</th><th>Strongest</th></tr></thead><tbody id="days"></tbody></table>
+    <summary>Counts as a table</summary>
+    <table><thead><tr><th id="bin-name">Day</th><th>Quakes</th><th>Strongest</th></tr></thead><tbody id="bins"></tbody></table>
   </details>
 </footer>
 

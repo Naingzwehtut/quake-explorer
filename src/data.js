@@ -18,33 +18,74 @@ function loadSnapshot() {
   });
 }
 
-async function load() {
-  let data, live = true;
+async function fetchLive() {
   try {
-    data = await fetchFeed();
+    return { data: await fetchFeed(), saved: false };
   } catch (err) {
     console.warn("Live feed unavailable, using the saved copy:", err);
-    data = await loadSnapshot();
-    live = false;
+    return { data: await loadSnapshot(), saved: true };
   }
-  useData(data, live);
-  state.range = [...state.extent];
 }
 
-function useData(data, live) {
-  const end = data.metadata.generated;
+const pastPeriods = new Map(); // history doesn't change, so keep what was fetched
+async function fetchHistory(period) {
+  const iso = (t) => new Date(t).toISOString().slice(0, 19);
+  const key = `${period.start}/${period.end}/${period.floor}`;
+  if (!pastPeriods.has(key)) {
+    const query = new URLSearchParams({
+      format: "geojson", eventtype: "earthquake", orderby: "magnitude", limit: CATALOG_LIMIT,
+      starttime: iso(period.from), endtime: iso(period.to), minmagnitude: period.floor,
+    });
+    const res = await fetch(`${CATALOG}?${query}`, { signal: AbortSignal.timeout(45000) });
+    if (!res.ok) throw new Error(`The USGS catalogue returned ${res.status}`);
+    pastPeriods.set(key, await res.json());
+  }
+  return pastPeriods.get(key);
+}
+
+// Loads a period and makes it current. Returns false if it failed or the reader
+// has since asked for another one; the previous data then stays in place.
+let loadCount = 0;
+async function loadPeriod(period) {
+  const turn = ++loadCount;
+  stopPlay();
+  document.body.classList.add("loading");
+  $("summary").textContent = `Loading ${period.label}…`;
+  $("notice").textContent = "";
+  try {
+    const result = period.id === "live" ? await fetchLive() : { data: await fetchHistory(period), saved: false };
+    if (turn !== loadCount) return false;
+    useData(result.data, period, result.saved);
+    return true;
+  } catch (err) {
+    if (turn !== loadCount) return false;
+    console.error("Loading failed:", err);
+    $("notice").textContent = `Couldn't load ${period.label}. Check your connection and try again.`;
+    if (state.period) drawSummary();
+    else $("summary").textContent = "No earthquakes loaded.";
+    return false;
+  } finally {
+    if (turn === loadCount) document.body.classList.remove("loading");
+  }
+}
+
+function useData(data, period, saved) {
+  const { generated } = data.metadata;
+  state.period = period;
   state.quakes = Core.parseQuakes(data);
-  state.extent = [end - 30 * DAY, end];
+  state.extent = isLive() ? [generated - 30 * DAY, generated] : [period.from, period.to];
   state.loadedAt = Date.now();
-  $("status").textContent = live
-    ? `Live, updated ${fmtTime(end)}.`
-    : `Live feed unavailable. Showing a saved copy from ${d3.timeFormat("%b %-d, %Y")(end)}.`;
+  $("status").textContent = saved
+    ? `Live feed unavailable. Showing a saved copy from ${d3.timeFormat("%b %-d, %Y")(generated)}.`
+    : isLive() ? `Live, updated ${fmtTime(generated)}.`
+      : `${period.label}: quakes of M${period.floor} or more from the USGS catalogue.`
+        + (data.features.length >= CATALOG_LIMIT ? ` Only the strongest ${fmtN(CATALOG_LIMIT)} are included.` : "");
 }
 
 // Fetch new quakes without disturbing the view. Skipped while the reader is
 // replaying, dragging or moving through the list; the next check picks it up.
 async function refresh() {
-  const busy = () => document.hidden || state.playing || canvas.classList.contains("dragging")
+  const busy = () => !isLive() || document.body.classList.contains("loading") || document.hidden || state.playing || canvas.classList.contains("dragging")
     || document.querySelector(".list").contains(document.activeElement);
   if (busy() || Date.now() - state.loadedAt < REFRESH_MS) return;
   let data;
@@ -57,7 +98,7 @@ async function refresh() {
 
   const [a, b] = state.range, [, oldEnd] = state.extent;
   const selectedId = state.selected?.id;
-  useData(data, true);
+  useData(data, state.period, false);
   const [start, end] = state.extent;
   // A window that reached "now" keeps its length and follows; a past one stays put.
   state.range = b === oldEnd ? [end - (b - a), end] : [Math.max(a, start), Math.max(b, start)];

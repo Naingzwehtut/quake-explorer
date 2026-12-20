@@ -32,7 +32,19 @@ main > :not(.globe) :is(button, a, ol, input, select, #timeline) { pointer-event
 #count { display: block; margin-top: 24px; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
 #summary { margin-top: 8px; color: var(--ink-2); }
 
-.filters { grid-area: filters; margin-top: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+#period { width: 100%; margin-top: 14px; }
+#dates { display: grid; gap: 2px; margin-top: 6px; }
+#dates label { display: flex; align-items: center; justify-content: space-between; color: var(--ink-2); }
+#dates button { justify-self: start; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+#notice { color: var(--mid); }
+#notice:not(:empty) { margin-top: 8px; }
+#globe { transition: opacity .2s; }
+.loading #globe { opacity: .35; }
+/* Not enough height for everything in the left column. */
+@media (min-width: 901px) and (max-height: 760px) { #size-key { display: none; } }
+@media (min-width: 901px) { main:has(#dates:not([hidden])) #size-key { display: none; } }
+
+.filters { grid-area: filters; margin-top: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 #range, #mag, #sort { display: flex; gap: 18px; }
 #range button, #mag button, #sort button { border-bottom: 1px solid transparent; }
 #range [aria-pressed=true], #mag [aria-pressed=true], #sort [aria-pressed=true] { border-bottom-color: var(--ink); }
