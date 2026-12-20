@@ -18,6 +18,7 @@ const state = {
   quakes: [], loadedAt: 0, extent: null, range: null, minMag: 4.5,
   depths: new Set(DEPTHS.map((d) => d.id)),
   selected: null, hovered: null, playing: null, listAll: false,
+  picked: false, // true once the reader chooses a quake, so it belongs in the link
 };
 let shown = []; // quakes passing every filter
 let colors = {};
@@ -252,9 +253,7 @@ function setupGlobe() {
     .on("pointerleave", () => { state.hovered = null; hideTip(); draw(); })
     .on("click", (e) => {
       const q = nearest(...d3.pointer(e));
-      state.selected = q;
-      markSelected();
-      draw();
+      pick(q);
       if (q) quakeTip(q, e.clientX, e.clientY);
     })
     .on("keydown", (e) => {
@@ -370,8 +369,7 @@ function drawList() {
   d3.select("#list").selectAll("li").data(top, (q) => q.id).join((enter) => {
     const li = enter.append("li");
     const btn = li.append("button").on("click", (e, q) => {
-      state.selected = q;
-      markSelected();
+      pick(q);
       flyTo(q);
     });
     btn.append("i").style("background", (q) => `var(--${q.cls})`);
@@ -387,11 +385,65 @@ function drawList() {
 const markSelected = () =>
   d3.select("#list").selectAll("li:not(.empty) button").attr("aria-current", (q) => q === state.selected);
 
+function pick(q) {
+  state.selected = q;
+  state.picked = Boolean(q);
+  markSelected();
+  draw();
+  saveLink();
+}
+
 function drawSummary() {
   $("count").textContent = fmtN(shown.length);
   $("summary").textContent = shown.length
     ? `${shown.length === 1 ? "earthquake" : "earthquakes"} of M${state.minMag} or more. The strongest was M${shown[0].mag.toFixed(1)}.`
     : "earthquakes match these filters.";
+}
+
+/* ---------- shareable links ---------- */
+
+// The address holds whatever differs from the default view, for example
+// #days=7&mag=2.5&depth=shallow,mid&quake=us7000abcd
+const isoMinute = (t) => new Date(t).toISOString().slice(0, 16) + "Z";
+let saveTimer;
+
+function saveLink() {
+  clearTimeout(saveTimer);
+  if (state.playing) return;
+  saveTimer = setTimeout(() => {
+    const parts = [];
+    const [a, b] = state.range, [start, end] = state.extent;
+    if (a !== start || b !== end) {
+      const days = [1, 7].find((d) => b === end && a === end - d * DAY);
+      parts.push(days ? `days=${days}` : `from=${isoMinute(a)}&to=${isoMinute(b)}`);
+    }
+    if (state.minMag !== 4.5) parts.push(`mag=${state.minMag}`);
+    if (state.depths.size < DEPTHS.length)
+      parts.push(`depth=${DEPTHS.filter((d) => state.depths.has(d.id)).map((d) => d.id).join(",")}`);
+    if (state.picked && state.selected) parts.push(`quake=${encodeURIComponent(state.selected.id)}`);
+    const hash = parts.length ? `#${parts.join("&")}` : "";
+    if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname + location.search);
+  }, 250);
+}
+
+// Anything missing or invalid in the link falls back to the default.
+function openLink() {
+  const link = new URLSearchParams(location.hash.slice(1));
+  const [start, end] = state.extent;
+  state.range = [start, end];
+  const from = Math.max(start, Date.parse(link.get("from"))), to = Math.min(end, Date.parse(link.get("to")));
+  if (["1", "7"].includes(link.get("days"))) state.range = [end - link.get("days") * DAY, end];
+  else if (from < to) state.range = [from, to];
+  state.minMag = [2.5, 4.5, 6].includes(+link.get("mag")) ? +link.get("mag") : 4.5;
+  const depths = link.get("depth")?.split(",");
+  state.depths = new Set(DEPTHS.map((d) => d.id).filter((id) => !depths || depths.includes(id)));
+  drawTimeline();
+  update();
+  const linked = shown.find((q) => q.id === link.get("quake"));
+  state.selected = linked ?? shown[0] ?? null;
+  state.picked = Boolean(linked);
+  markSelected();
+  if (state.selected) flyTo(state.selected);
 }
 
 /* ---------- filters and replay ---------- */
@@ -411,6 +463,7 @@ function update(moveBrush = true) {
   d3.selectAll("#mag button").attr("aria-pressed", function () { return +this.dataset.mag === state.minMag; });
   d3.selectAll("#depth button").attr("aria-pressed", (d) => state.depths.has(d.id));
   draw();
+  saveLink();
 }
 
 function stopPlay() {
@@ -470,9 +523,8 @@ function readColors() {
   layoutGlobe();
   await load();
   setupFilters();
-  drawTimeline();
-  update();
-  if (shown.length) { state.selected = shown[0]; markSelected(); flyTo(shown[0]); }
+  openLink();
+  addEventListener("hashchange", () => { stopPlay(); openLink(); });
 
   setInterval(refresh, 30e3); // only fetches once the data is old enough
   document.addEventListener("visibilitychange", refresh);
