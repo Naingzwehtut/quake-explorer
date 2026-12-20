@@ -90,3 +90,20 @@ test("longer periods start from larger quakes", () => {
 test("bins get wider as the period grows", () => {
   assert.deepEqual([30, 365, 3650, 40000].map((d) => Core.binFor(d).unit), ["day", "week", "month", "year"]);
 });
+
+test("magnitudeBins covers half-magnitude steps without gaps", () => {
+  const quakes = [4.5, 4.9, 5, 6.2].map((mag) => ({ mag }));
+  assert.deepEqual(Core.magnitudeBins(quakes, 4.5).map((b) => [b.from, b.n]),
+    [[4.5, 2], [5, 1], [5.5, 0], [6, 1], [6.5, 0]]);
+});
+
+test("topRegions counts regions and skips unknown ones", () => {
+  const quakes = ["Japan", "Chile", "Japan", null].map((region) => ({ region, mag: 5 }));
+  assert.deepEqual(Core.topRegions(quakes, 5).map((r) => [r.region, r.n]), [["Japan", 2], ["Chile", 1]]);
+});
+
+test("energySteps adds up in time order", () => {
+  const steps = Core.energySteps([{ time: 2, mag: 6 }, { time: 1, mag: 5 }]);
+  assert.deepEqual(steps.map((s) => s.time), [1, 2]);
+  assert.ok(Math.abs(steps[1].total - Core.energyTons(5) - Core.energyTons(6)) < 1e-6);
+});

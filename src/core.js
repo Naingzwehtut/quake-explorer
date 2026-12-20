@@ -99,7 +99,28 @@ const Core = (() => {
     return pick("year", "Year", "%Y", "%Y");
   }
 
-  return { PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  // Counts per half magnitude, from `min` to one step past the strongest
+  // quake, and at least five steps.
+  function magnitudeBins(quakes, min) {
+    const step = (m) => Math.floor(m * 2 + 1e-6) / 2;
+    const counts = d3.rollup(quakes, (v) => v.length, (q) => step(q.mag));
+    const top = Math.max(min + 2, step(d3.max(quakes, (q) => q.mag) ?? min));
+    return d3.range(min, top + 0.25, 0.5).map((from) => ({ from, n: counts.get(from) ?? 0 }));
+  }
+
+  function topRegions(quakes, limit) {
+    const groups = d3.rollups(quakes.filter((q) => q.region), (v) => ({ n: v.length, max: d3.max(v, (q) => q.mag) }), (q) => q.region);
+    return groups.map(([region, v]) => ({ region, ...v }))
+      .sort((a, b) => b.n - a.n || b.max - a.max).slice(0, limit);
+  }
+
+  // Running total of energy, in tons of TNT.
+  function energySteps(quakes) {
+    let total = 0;
+    return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
+  }
+
+  return { magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

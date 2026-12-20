@@ -94,6 +94,22 @@ svg { display: block; overflow: visible; }
 svg text { fill: var(--ink-2); font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
 .brush .selection { fill: var(--ink); fill-opacity: .08; stroke: none; }
 
+#analysis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 72px; max-width: 1200px; margin: 0 auto; padding: 72px 32px 56px; }
+figure { margin: 0; min-width: 0; }
+h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+figure p { color: var(--ink-2); margin: 2px 0 18px; }
+figure svg { width: 100%; }
+svg text.val { fill: var(--ink); }
+.rule { stroke: var(--line); }
+.cross { stroke: var(--ink-2); }
+#depths { cursor: pointer; }
+#regions button { display: grid; grid-template-columns: minmax(0, 11em) 1fr 3.5em; gap: 14px; align-items: center; width: 100%; text-align: left; color: var(--ink); }
+#regions span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#regions i { display: block; }
+#regions i i { height: 10px; min-width: 2px; background: var(--bar); border-radius: 0 4px 4px 0; }
+#regions button:hover i i { background: var(--ink); }
+#regions b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+
 footer { padding: 20px 32px 32px; color: var(--ink-2); font-size: 13px; }
 footer p { max-width: 85ch; margin-bottom: 8px; font-size: 13px; }
 #csv { text-decoration: underline; text-underline-offset: 3px; }
@@ -117,5 +133,6 @@ th, td { text-align: left; font-weight: 400; padding: 4px 32px 4px 0; border-bot
   #list { max-height: 420px; }
   .zoom { position: absolute; right: -8px; bottom: 100%; }
   #list li button, .filters button { min-height: 40px; }
+  #analysis { grid-template-columns: minmax(0, 1fr); gap: 44px; padding: 48px 20px 32px; }
   footer { padding: 8px 20px 28px; }
 }

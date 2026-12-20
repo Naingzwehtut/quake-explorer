@@ -68,6 +68,29 @@
   </section>
 </main>
 
+<section id="analysis" aria-label="Analysis" hidden>
+  <figure>
+    <h2>Quakes by magnitude</h2>
+    <p>Counted in half-magnitude steps</p>
+    <svg id="magnitudes" role="img" aria-label="Number of quakes in each half-magnitude step"></svg>
+  </figure>
+  <figure>
+    <h2>Most active places</h2>
+    <p>Number of quakes. Choose one to show only that place.</p>
+    <div id="regions"></div>
+  </figure>
+  <figure>
+    <h2>How deep they were</h2>
+    <p>Each dot is a quake, with the surface at the top</p>
+    <svg id="depths" role="img" aria-label="Magnitude and depth of each quake"></svg>
+  </figure>
+  <figure>
+    <h2>Energy released</h2>
+    <p>Running total in tons of TNT. <span id="energy-note"></span></p>
+    <svg id="energy" role="img" aria-label="Running total of energy released over time"></svg>
+  </figure>
+</section>
+
 <footer>
   <p><span id="status"></span> Quakes smaller than about M4.5 are reported mostly for the United States, so M2.5+ overstates activity there. Day and night are shown for the end of the period. Times are in your local time zone.</p>
   <p>Data: <a href="https://earthquake.usgs.gov/earthquakes/feed/">USGS</a>. Earth imagery: NASA.</p>
@@ -93,6 +116,7 @@
 <script src="src/timeline.js"></script>
 <script src="src/list.js"></script>
 <script src="src/detail.js"></script>
+<script src="src/analysis.js"></script>
 <script src="src/links.js"></script>
 <script src="src/controls.js"></script>
 <script src="src/main.js"></script>

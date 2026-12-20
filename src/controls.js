@@ -34,6 +34,7 @@ function update(moveBrush = true) {
   drawSummary();
   drawList();
   drawRange(moveBrush);
+  drawAnalysis();
   d3.selectAll("#range button").attr("aria-pressed", function () {
     return b === state.extent[1] && a === b - this.dataset.days * DAY;
   });
