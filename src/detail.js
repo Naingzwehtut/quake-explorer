@@ -1,6 +1,5 @@
 // Everything known about the selected quake. Takes the place of the list.
 
-const NEARBY_KM = 100;
 const fmtUtc = d3.utcFormat("%Y-%m-%d %H:%M:%S UTC");
 const degrees = (v, positive, negative) => `${Math.abs(v).toFixed(2)}°${v < 0 ? negative : positive}`;
 
@@ -35,6 +34,8 @@ function drawDetail() {
     const dd = dl.append("dd").text(value);
     if (note) dd.append("small").text(note);
   }
+  if (nearby.length) drawNearby(root, q, nearby);
+
   const links = root.append("div").attr("class", "links");
   links.append("button").text("Copy link").on("click", async function () {
     writeLink();
@@ -43,4 +44,33 @@ function drawDetail() {
     this.textContent = done ? "Copied" : "Copy it from the address bar";
   });
   if (q.url) links.append("a").attr("href", q.url).attr("target", "_blank").attr("rel", "noopener").text("USGS page");
+}
+
+// When the surrounding quakes happened: foreshocks to the left of the marker,
+// aftershocks to the right. Uses the same bars as the main timeline.
+function drawNearby(root, q, nearby) {
+  const W = $("detail").clientWidth, H = 78, base = H - 18, top = 4;
+  const box = root.append("div").attr("class", "nearby");
+  box.append("p").text(`Nearby quakes per ${bin.unit}. The line marks this quake.`);
+  const counts = d3.rollup([q, ...nearby], (v) => v.length, (o) => +bin.interval(o.time));
+  const x = d3.scaleTime(state.extent, [0, W]);
+  const y = d3.scaleLinear([0, d3.max(counts.values())], [base, top]);
+  const svg = box.append("svg").attr("width", W).attr("height", H).attr("role", "img")
+    .attr("aria-label", `Nearby quakes per ${bin.unit}`);
+  svg.append("path").attr("fill", "var(--bar)").attr("d", bins.map((b) => {
+    const n = counts.get(+b.start) ?? 0, x0 = Math.max(0, x(b.start)), x1 = Math.min(W, x(b.end));
+    const w = Math.max(0.5, Math.min(10, x1 - x0 - 1));
+    return n ? column((x0 + x1 - w) / 2, y(n), w, base - y(n)) : "";
+  }).join(""));
+  svg.append("line").attr("class", "cross").attr("x1", x(q.time)).attr("x2", x(q.time)).attr("y1", 0).attr("y2", base);
+  svg.append("line").attr("class", "rule").attr("x2", W).attr("y1", base).attr("y2", base);
+  for (const [at, anchor, i] of [[0, "start", 0], [W, "end", bins.length - 1]])
+    svg.append("text").attr("x", at).attr("y", H - 2).attr("text-anchor", anchor).text(bin.tick(bins[i].start));
+  svg.append("rect").attr("width", W).attr("height", H).attr("fill", "transparent").on("pointermove", (e) => {
+    const start = +bin.interval(x.invert(d3.pointer(e)[0])), b = bins.find((v) => +v.start === start);
+    if (b) showTip(e.clientX, e.clientY, plural(counts.get(start) ?? 0), [bin.full(b.start)]);
+  }).on("pointerleave", hideTip);
+  const on = state.near === q;
+  box.append("button").attr("aria-pressed", on).text(on ? "Show all quakes again" : "Show only these quakes")
+    .on("click", () => { setNear(on ? null : q); $("back").focus(); });
 }

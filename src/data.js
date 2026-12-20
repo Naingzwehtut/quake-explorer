@@ -104,6 +104,7 @@ async function refresh() {
   state.range = b === oldEnd ? [end - (b - a), end] : [Math.max(a, start), Math.max(b, start)];
   if (state.range[0] === state.range[1]) state.range = [start, end];
   state.selected = state.quakes.find((q) => q.id === selectedId) ?? null;
+  state.near = state.quakes.find((q) => q.id === state.near?.id) ?? null;
   state.hovered = null;
   $("list").replaceChildren(); // magnitudes and places may have been revised
   if (!state.selected) state.picked = false;

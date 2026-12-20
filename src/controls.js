@@ -19,7 +19,15 @@ async function choosePeriod(link) {
 }
 
 const passes = (q) => q.mag >= state.minMag && state.depths.has(q.cls)
+  && (!state.near || Core.distanceKm(q, state.near) <= NEARBY_KM)
   && (!state.query || q.search.includes(Core.fold(state.query)));
+
+function setNear(q) {
+  state.near = q;
+  drawTimeline();
+  update();
+  drawDetail();
+}
 
 function setQuery(text) {
   state.query = text.trim();
@@ -41,6 +49,8 @@ function update(moveBrush = true) {
   });
   d3.selectAll("#mag button").attr("aria-pressed", (m) => m === state.minMag);
   d3.selectAll("#depth button").attr("aria-pressed", (d) => state.depths.has(d.id));
+  $("near").hidden = !state.near;
+  if (state.near) $("near-place").textContent = `Within ${NEARBY_KM} km of the M${state.near.mag.toFixed(1)}, ${state.near.place}`;
   $("plates").setAttribute("aria-pressed", state.showPlates);
   draw();
   saveLink();
@@ -96,6 +106,7 @@ function setupFilters() {
   });
   chip.append("i").style("background", (d) => `var(--${d.id})`);
   chip.append("span").text((d) => d.label);
+  $("near-clear").onclick = () => setNear(null);
   $("plates").onclick = () => { state.showPlates = !state.showPlates; update(); };
   $("play").onclick = play;
   $("search").oninput = (e) => setQuery(e.target.value);

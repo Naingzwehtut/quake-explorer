@@ -2,6 +2,7 @@
 const FEED = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_month.geojson";
 const DAY = 864e5;
 const CATALOG = "https://earthquake.usgs.gov/fdsnws/event/1/query";
+const NEARBY_KM = 100;
 const CATALOG_LIMIT = 20000; // the most the USGS returns at once
 const REFRESH_MS = 5 * 60e3;
 const PLAY_MS = 18000; // time taken to replay the full month
@@ -22,7 +23,8 @@ const state = {
   period: null, // what is loaded, see Core.readPeriod
   quakes: [], loadedAt: 0, extent: null, range: null, minMag: 4.5,
   depths: new Set(DEPTHS.map((d) => d.id)),
-  selected: null, hovered: null, playing: null, listAll: false, showPlates: true,
+  selected: null, hovered: null, playing: null, near: null, // when set, only quakes around this one are shown
+  listAll: false, showPlates: true,
   query: "", sort: "strongest",
   picked: false, // true once the reader chooses a quake, so it belongs in the link
 };

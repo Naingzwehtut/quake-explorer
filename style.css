@@ -38,6 +38,11 @@ main > :not(.globe) :is(button, a, ol, input, select, #timeline) { pointer-event
 #dates button { justify-self: start; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 #notice { color: var(--mid); }
 #notice:not(:empty) { margin-top: 8px; }
+#near { margin-top: 10px; }
+#near button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; min-height: 0; }
+.nearby { border-top: 1px solid var(--line); padding: 8px 0; }
+.nearby p { color: var(--ink-2); font-size: 12px; margin-bottom: 8px; }
+.nearby button { margin-top: 4px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 #globe { transition: opacity .2s; }
 .loading #globe { opacity: .35; }
 /* Not enough height for everything in the left column. */
@@ -102,7 +107,7 @@ figure p { color: var(--ink-2); margin: 2px 0 18px; }
 figure svg { width: 100%; }
 svg text.val { fill: var(--ink); }
 .rule { stroke: var(--line); }
-.cross { stroke: var(--ink-2); }
+.cross { stroke: var(--mid); }
 #depths { cursor: pointer; }
 #regions button { display: grid; grid-template-columns: minmax(0, 11em) 1fr 3.5em; gap: 14px; align-items: center; width: 100%; text-align: left; color: var(--ink); }
 #regions span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
