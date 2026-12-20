@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The last 30 days of earthquakes on a realistic, interactive globe.">
+<title>Quake Explorer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="globe">
+    <canvas id="earth" aria-hidden="true"></canvas>
+    <canvas id="globe" tabindex="0" role="img" aria-label="Globe of earthquakes. Use the arrow keys to rotate and plus or minus to zoom. The same quakes are in the list."></canvas>
+  </div>
+
+  <section class="intro">
+    <h1>Quake Explorer</h1>
+    <strong id="count">–</strong>
+    <p id="summary">Loading earthquakes…</p>
+  </section>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <div id="range" role="group" aria-label="Time range">
+      <button data-days="1">24 hours</button><button data-days="7">7 days</button><button data-days="30">30 days</button>
+    </div>
+    <div id="mag" role="group" aria-label="Minimum magnitude">
+      <button data-mag="2.5">M2.5+</button><button data-mag="4.5">M4.5+</button><button data-mag="6">M6+</button>
+    </div>
+    <div id="depth" role="group" aria-label="Depth"></div>
+    <svg id="size-key" role="img" aria-label="Circle size shows magnitude"></svg>
+  </div>
+
+  <section class="list">
+    <h2>Strongest</h2>
+    <ol id="list"></ol>
+    <button id="more"></button>
+  </section>
+
+  <section class="time" aria-label="Quakes per day">
+    <button id="play">Play</button>
+    <div>
+      <p id="window"></p>
+      <svg id="timeline" role="img" aria-label="Number of quakes per day. Drag across it to choose a time window."></svg>
+    </div>
+    <div class="zoom">
+      <button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><span id="status"></span> Quakes smaller than about M4.5 are reported mostly for the United States, so M2.5+ overstates activity there. Day and night are shown as of the last update. Times are in your local time zone.</p>
+  <p>Data: <a href="https://earthquake.usgs.gov/earthquakes/feed/">USGS</a>. Earth imagery: NASA.</p>
+  <details>
+    <summary>Daily counts</summary>
+    <table><thead><tr><th>Day</th><th>Quakes</th><th>Strongest</th></tr></thead><tbody id="days"></tbody></table>
+  </details>
+</footer>
+
+<div id="tip" hidden></div>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="data/world.js"></script>
+<script src="data/snapshot.js"></script>
+<script src="data/earth.js"></script>
+<script src="earth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
