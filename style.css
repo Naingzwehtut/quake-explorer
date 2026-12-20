@@ -79,7 +79,7 @@ input:hover, select:hover { border-color: var(--ink-2); }
 #more { margin-top: 8px; align-self: flex-start; }
 #browse { width: 100%; min-height: 0; display: flex; flex-direction: column; }
 [hidden] { display: none !important; }
-#detail { width: 100%; min-height: 0; overflow-y: auto; pointer-events: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#detail { width: 100%; min-height: 0; overflow: hidden auto; scrollbar-gutter: stable; pointer-events: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #detail .big { display: block; margin-top: 14px; font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
 #detail .place { margin: 8px 0 14px; }
 dl { display: grid; grid-template-columns: 70px 1fr; margin: 0; }
