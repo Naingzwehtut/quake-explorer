@@ -22,8 +22,7 @@ Download the repository and open `index.html` in a browser. There is nothing to 
 
 ## Files
 
-- `app.js`: data, quake dots, timeline, list and filters
-- `earth.js`: the WebGL Earth
+- `src/`: the code, one file per part of the page. `state.js` holds what they share, and `earth.js` is the WebGL Earth.
 - `style.css`: layout and colors
 - `icon.svg`: the page icon
 - `data/earth.js`: Earth imagery, embedded so the page also works as a local file

@@ -1,0 +1,148 @@
+// Quake dots, rotation and zoom, drawn over the Earth.
+
+const canvas = $("globe");
+const ctx = canvas.getContext("2d");
+const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
+const geo = d3.geoPath(projection, ctx);
+const land = topojson.feature(WORLD, WORLD.objects.land); // only drawn without WebGL
+const radius = (mag) => 0.8 + 0.42 * Math.max(0, mag - 2) ** 2;
+let size = { w: 0, h: 0, r: 0, dpr: 1 }, zoom = 1, frame = 0;
+
+const draw = () => { frame ||= requestAnimationFrame(paint); };
+const earth = createEarth($("earth"), draw);
+
+function layoutGlobe() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  for (const c of [canvas, $("earth")]) { c.width = w * dpr; c.height = h * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // On wide screens leave room for the side columns and the timeline.
+  const wide = matchMedia("(min-width: 901px)").matches;
+  const floor = wide ? 130 : 0;
+  const r = wide ? Math.max(180, Math.min(w / 2 - 336, (h - floor) / 2 - 24)) : Math.min(w, h) / 2 - 16;
+  size = { w, h, r, dpr };
+  projection.translate([w / 2, (h - floor) / 2]);
+  setZoom(zoom);
+}
+function setZoom(z) {
+  zoom = Math.max(1, Math.min(5, z));
+  projection.scale(size.r * zoom);
+  draw();
+}
+
+// Screen position, or null when the quake is on the far side of the globe.
+function locate(q) {
+  const [l, p] = projection.rotate();
+  return d3.geoDistance([q.lon, q.lat], [-l, -p]) < Math.PI / 2 - 0.02
+    ? projection([q.lon, q.lat]) : null;
+}
+
+function paint() {
+  frame = 0;
+  ctx.clearRect(0, 0, size.w, size.h);
+  if (!earth?.draw(projection, state.extent?.[1] ?? Date.now(), size.dpr)) {
+    const fill = (shape, color) => { ctx.beginPath(); geo(shape); ctx.fillStyle = color; ctx.fill(); };
+    fill({ type: "Sphere" }, colors.ocean);
+    if (!earth || earth.failed) fill(land, colors.land); // a plain map instead of imagery
+  }
+
+  const now = state.range?.[1];
+  for (const q of shown) { // sorted strongest first, so small quakes stay on top
+    const p = locate(q);
+    if (!p) continue;
+    const r = radius(q.mag);
+    if (state.playing) { // ripple for quakes that have just happened
+      const age = (now - q.time) / (1.5 * DAY);
+      if (age < 1) {
+        ctx.globalAlpha = 1 - age;
+        ctx.beginPath(); ctx.arc(p[0], p[1], r + age * (10 + r * 1.6), 0, 7);
+        ctx.strokeStyle = colors.ink; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7);
+    ctx.fillStyle = colors[q.cls]; ctx.fill();
+    ctx.strokeStyle = colors.page; ctx.lineWidth = r > 4 ? 1.25 : 0.5; ctx.stroke();
+  }
+  for (const q of new Set([state.selected, state.hovered])) {
+    const p = q && shown.includes(q) && locate(q);
+    if (!p) continue;
+    ctx.beginPath(); ctx.arc(p[0], p[1], radius(q.mag) + 3, 0, 7);
+    ctx.strokeStyle = colors.ink; ctx.lineWidth = 2; ctx.stroke();
+  }
+}
+
+function nearest(x, y) {
+  let best = null, score = 14;
+  for (const q of shown) {
+    const p = locate(q);
+    if (!p) continue;
+    const d = Math.hypot(p[0] - x, p[1] - y);
+    // Inside a circle counts as close, but a small quake's centre still wins.
+    const s = d <= radius(q.mag) ? Math.min(d, 12) : d;
+    if (s < score) { score = s; best = q; }
+  }
+  return best;
+}
+
+function flyTo(q) {
+  const target = [-q.lon, Math.max(-60, Math.min(60, -q.lat)), 0];
+  const spin = d3.select(canvas);
+  if (calm.matches) { spin.interrupt(); projection.rotate(target); return draw(); }
+  const from = projection.rotate();
+  const turn = ((target[0] - from[0] + 540) % 360 + 360) % 360 - 180; // shortest way round
+  const path = d3.interpolate(from, [from[0] + turn, target[1], 0]);
+  spin.transition().duration(900).ease(d3.easeCubicInOut)
+    .tween("rotate", () => (t) => { projection.rotate(path(t)); draw(); });
+}
+
+function rotateBy(dx, dy) {
+  const [l, p] = projection.rotate();
+  const k = 57.3 / projection.scale();
+  projection.rotate([l + dx * k, Math.max(-90, Math.min(90, p - dy * k))]);
+  draw();
+}
+
+function quakeTip(q, x, y) {
+  showTip(x, y, `M${q.mag.toFixed(1)}`, [q.place, fmtTime(q.time), `${Math.round(q.depth)} km deep`]);
+}
+
+function setupGlobe() {
+  d3.select(canvas)
+    .call(d3.drag()
+      .on("start", () => { d3.select(canvas).interrupt(); canvas.classList.add("dragging"); state.hovered = null; hideTip(); })
+      .on("drag", (e) => rotateBy(e.dx, e.dy))
+      .on("end", () => canvas.classList.remove("dragging")))
+    .on("pointermove", (e) => {
+      if (e.buttons) return;
+      const q = nearest(...d3.pointer(e));
+      if (q !== state.hovered) { state.hovered = q; draw(); }
+      q ? quakeTip(q, e.clientX, e.clientY) : hideTip();
+    })
+    .on("pointerleave", () => { state.hovered = null; hideTip(); draw(); })
+    .on("click", (e) => {
+      const q = nearest(...d3.pointer(e));
+      pick(q);
+      if (q) quakeTip(q, e.clientX, e.clientY);
+    })
+    .on("keydown", (e) => {
+      const step = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
+      if (step) rotateBy(...step);
+      else if (e.key === "+" || e.key === "=") setZoom(zoom * 1.4);
+      else if (e.key === "-") setZoom(zoom / 1.4);
+      else return;
+      e.preventDefault();
+    });
+  $("zoom-in").onclick = () => setZoom(zoom * 1.4);
+  $("zoom-out").onclick = () => setZoom(zoom / 1.4);
+
+  let x = 0;
+  const key = d3.select("#size-key").attr("width", 150).attr("height", 56);
+  for (const m of [5, 6, 7]) {
+    const r = radius(m);
+    key.append("circle").attr("cx", x + r + 1).attr("cy", 36 - r).attr("r", r)
+      .attr("fill", "none").attr("stroke", "var(--ink-2)");
+    key.append("text").attr("x", x + r + 1).attr("y", 52).attr("text-anchor", "middle").text(`M${m}`);
+    x += 2 * r + 16;
+  }
+}

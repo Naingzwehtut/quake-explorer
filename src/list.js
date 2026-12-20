@@ -1,0 +1,47 @@
+// The list of quakes and the headline number.
+
+function drawList() {
+  const top = shown.slice(0, state.listAll ? LIST_LONG : LIST_SHORT);
+  $("more").hidden = shown.length <= LIST_SHORT;
+  $("more").textContent = state.listAll ? "Show fewer" : `Show top ${Math.min(LIST_LONG, shown.length)}`;
+  if (!top.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "No quakes match these filters.";
+    return $("list").replaceChildren(li);
+  }
+  d3.select("#list").selectAll("li.empty").remove();
+  d3.select("#list").selectAll("li").data(top, (q) => q.id).join((enter) => {
+    const li = enter.append("li");
+    const btn = li.append("button").on("click", (e, q) => {
+      pick(q);
+      flyTo(q);
+    });
+    btn.append("i").style("background", (q) => `var(--${q.cls})`);
+    btn.append("b").text((q) => q.mag.toFixed(1));
+    const text = btn.append("span").attr("title", (q) => q.place).text((q) => q.place);
+    text.append("small").text((q) => `${fmtTime(q.time)}, ${Math.round(q.depth)} km deep`);
+    li.filter((q) => q.url).append("a").attr("href", (q) => q.url).attr("target", "_blank").attr("rel", "noopener")
+      .attr("aria-label", (q) => `USGS page for ${q.place}`).text("USGS");
+    return li;
+  }).order();
+  markSelected();
+}
+const markSelected = () =>
+  d3.select("#list").selectAll("li:not(.empty) button").attr("aria-current", (q) => q === state.selected);
+
+function pick(q) {
+  state.selected = q;
+  state.picked = Boolean(q);
+  markSelected();
+  draw();
+  saveLink();
+}
+
+function drawSummary() {
+  $("count").textContent = fmtN(shown.length);
+  $("csv").disabled = !shown.length;
+  $("summary").textContent = shown.length
+    ? `${shown.length === 1 ? "earthquake" : "earthquakes"} of M${state.minMag} or more. The strongest was M${shown[0].mag.toFixed(1)}.`
+    : "earthquakes match these filters.";
+}
