@@ -1,35 +1,62 @@
 # Quake Explorer
 
-The last 30 days of earthquakes on a realistic, interactive globe, built with D3 and WebGL.
+Earthquakes since 1900 on a realistic, interactive globe, built with D3 and WebGL.
 
-![Quake Explorer](screenshot.jpg)
+[![Tests](https://github.com/Naingzwehtut/quake-explorer/actions/workflows/test.yml/badge.svg)](https://github.com/Naingzwehtut/quake-explorer/actions/workflows/test.yml)
 
 **[Open the live site](https://naingzwehtut.github.io/quake-explorer/)**
+
+![The 2011 Tōhoku earthquake in Quake Explorer](screenshot.jpg)
+
+## What it does
+
+- **Live:** the past 30 days from the USGS, checked for new quakes every five minutes
+- **History:** any dates since 1900, with famous earthquakes such as [Tōhoku 2011](https://naingzwehtut.github.io/quake-explorer/#period=tohoku-2011) and [every M7 since 1900](https://naingzwehtut.github.io/quake-explorer/#period=m7-1900) built in
+- **Globe:** satellite Earth with terrain shading, city lights, and day and night
+- **Details:** energy, depth, nearby quakes and felt reports for any quake
+- **Analysis:** charts of magnitude, place, depth and energy for the quakes being shown
+- **Filters:** search by place, or narrow by time, magnitude and depth
+- **Replay:** Play runs through the selected window, with a ripple as each quake happens
+- **Sharing:** the address always holds the exact view, and the quakes shown can be saved as CSV
+
+Keyboard: Space plays or stops, Escape clears the selection, arrow keys turn the focused globe.
 
 ## Run it yourself
 
 Download the repository and open `index.html` in a browser. There is nothing to install or build.
 
-## What it does
+To run the tests, use Node 22 or later:
 
-- Satellite Earth with terrain shading, city lights, and day and night as of the last update
-- Live USGS data, checked every five minutes, with a saved copy used when the feed can't be reached
-- Filters for time, magnitude and depth, plus a daily chart you can drag across
-- Play replays the selected window, with a ripple as each quake happens
-- The address keeps your filters and selected quake, so you can share the exact view
-- Download the quakes shown as a CSV file
-- Keyboard: Space plays or stops, Escape clears the selection, arrow keys turn the focused globe
+```
+npm test
+```
 
-## Files
+## How the code is organised
 
-- `src/`: the code, one file per part of the page. `state.js` holds what they share, and `earth.js` is the WebGL Earth.
-- `style.css`: layout and colors
-- `icon.svg`: the page icon
-- `data/earth.js`: Earth imagery, embedded so the page also works as a local file
-- `data/world.js`: land shapes, drawn only when the imagery can't be
-- `data/snapshot.js`: the saved copy of the earthquake data
-- `vendor/`: D3 7 (ISC) and topojson-client 3 (ISC)
+| File | What it holds |
+| --- | --- |
+| `src/core.js` | Calculations with no page access, covered by `tests/` |
+| `src/state.js` | Settings and the state the other files share |
+| `src/data.js` | Loading from the USGS, refreshing, and the offline fallback |
+| `src/earth.js` | The WebGL Earth |
+| `src/globe.js` | Quake dots, rotation and zoom |
+| `src/timeline.js` | The bar chart and its draggable window |
+| `src/list.js`, `src/detail.js` | The right-hand column |
+| `src/analysis.js` | The four charts below the globe |
+| `src/links.js` | Reading and writing the address |
+| `src/controls.js` | Filters, replay, shortcuts and CSV |
+
+The files are plain scripts rather than modules, because browsers block modules on pages opened from disk.
+
+`data/` holds the Earth imagery, land shapes for browsers without WebGL 2, and a saved copy of the live feed. `vendor/` holds D3 7 and topojson-client 3.
+
+## About the data
+
+- Quakes smaller than about M4.5 are reported mostly for the United States.
+- Longer periods start from larger quakes, to keep them to a few thousand.
+- Records from the early 1900s are less complete and less precise than recent ones.
+- Energy is estimated from the magnitude with the Gutenberg-Richter relation.
 
 ## Credits
 
-Earthquake data from the [USGS](https://earthquake.usgs.gov/earthquakes/feed/). Earth imagery from NASA, as packaged in [three-globe](https://github.com/vasturiano/three-globe) (MIT). Land shapes from [world-atlas](https://github.com/topojson/world-atlas) (ISC).
+Earthquake data from the [USGS](https://earthquake.usgs.gov/). Earth imagery from NASA, as packaged in [three-globe](https://github.com/vasturiano/three-globe) (MIT). Land shapes from [world-atlas](https://github.com/topojson/world-atlas) (ISC). D3 and topojson-client are ISC.
