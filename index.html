@@ -40,12 +40,15 @@
   </div>
 
   <section class="list">
+    <div id="detail" hidden></div>
+    <div id="browse">
     <input id="search" type="search" placeholder="Search places" aria-label="Search places" autocomplete="off" spellcheck="false">
     <div id="sort" role="group" aria-label="Order of the list">
       <button data-sort="strongest">Strongest</button><button data-sort="latest">Latest</button>
     </div>
     <ol id="list"></ol>
     <button id="more"></button>
+    </div>
   </section>
 
   <section class="time" aria-label="Quakes per day">
@@ -84,6 +87,7 @@
 <script src="src/globe.js"></script>
 <script src="src/timeline.js"></script>
 <script src="src/list.js"></script>
+<script src="src/detail.js"></script>
 <script src="src/links.js"></script>
 <script src="src/controls.js"></script>
 <script src="src/main.js"></script>

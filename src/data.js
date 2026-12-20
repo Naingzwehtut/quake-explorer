@@ -45,7 +45,7 @@ function useData(data, live) {
 // replaying, dragging or moving through the list; the next check picks it up.
 async function refresh() {
   const busy = () => document.hidden || state.playing || canvas.classList.contains("dragging")
-    || $("list").contains(document.activeElement);
+    || document.querySelector(".list").contains(document.activeElement);
   if (busy() || Date.now() - state.loadedAt < REFRESH_MS) return;
   let data;
   try {
@@ -65,6 +65,8 @@ async function refresh() {
   state.selected = state.quakes.find((q) => q.id === selectedId) ?? null;
   state.hovered = null;
   $("list").replaceChildren(); // magnitudes and places may have been revised
+  if (!state.selected) state.picked = false;
   drawTimeline();
   update();
+  drawDetail();
 }

@@ -35,7 +35,21 @@ const Core = (() => {
       });
   }
 
-  return { depthClass, fold, regionOf, parseQuakes };
+  // Radiated energy from the Gutenberg-Richter relation, in tons of TNT.
+  const energyTons = (mag) => 10 ** (1.5 * mag + 4.8) / 4.184e9;
+
+  function formatTons(tons) {
+    if (tons < 1) return "under 1 ton";
+    const rounded = tons < 1000 ? Math.round(tons) : Number(tons.toPrecision(2));
+    if (rounded === 1) return "1 ton";
+    if (rounded >= 1e9) return `${rounded / 1e9} billion tons`;
+    if (rounded >= 1e6) return `${rounded / 1e6} million tons`;
+    return `${rounded.toLocaleString("en-US")} tons`;
+  }
+
+  const distanceKm = (a, b) => d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371;
+
+  return { energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

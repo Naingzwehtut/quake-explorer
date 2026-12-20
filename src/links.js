@@ -7,22 +7,23 @@ let saveTimer;
 
 function saveLink() {
   clearTimeout(saveTimer);
-  if (state.playing) return;
-  saveTimer = setTimeout(() => {
-    const parts = [];
-    const [a, b] = state.range, [start, end] = state.extent;
-    if (a !== start || b !== end) {
-      const days = [1, 7].find((d) => b === end && a === end - d * DAY);
-      parts.push(days ? `days=${days}` : `from=${isoMinute(a)}&to=${isoMinute(b)}`);
-    }
-    if (state.minMag !== 4.5) parts.push(`mag=${state.minMag}`);
-    if (state.depths.size < DEPTHS.length)
-      parts.push(`depth=${DEPTHS.filter((d) => state.depths.has(d.id)).map((d) => d.id).join(",")}`);
-    if (state.query) parts.push(`q=${encodeURIComponent(state.query)}`);
-    if (state.picked && state.selected) parts.push(`quake=${encodeURIComponent(state.selected.id)}`);
-    const hash = parts.length ? `#${parts.join("&")}` : "";
-    if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname + location.search);
-  }, 250);
+  if (!state.playing) saveTimer = setTimeout(writeLink, 250);
+}
+
+function writeLink() {
+  const parts = [];
+  const [a, b] = state.range, [start, end] = state.extent;
+  if (a !== start || b !== end) {
+    const days = [1, 7].find((d) => b === end && a === end - d * DAY);
+    parts.push(days ? `days=${days}` : `from=${isoMinute(a)}&to=${isoMinute(b)}`);
+  }
+  if (state.minMag !== 4.5) parts.push(`mag=${state.minMag}`);
+  if (state.depths.size < DEPTHS.length)
+    parts.push(`depth=${DEPTHS.filter((d) => state.depths.has(d.id)).map((d) => d.id).join(",")}`);
+  if (state.query) parts.push(`q=${encodeURIComponent(state.query)}`);
+  if (state.picked && state.selected) parts.push(`quake=${encodeURIComponent(state.selected.id)}`);
+  const hash = parts.length ? `#${parts.join("&")}` : "";
+  if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname + location.search);
 }
 
 // Anything missing or invalid in the link falls back to the default.
@@ -41,5 +42,6 @@ function openLink() {
   state.selected = linked ?? shown[0] ?? null;
   state.picked = Boolean(linked);
   markSelected();
+  drawDetail();
   if (state.selected) flyTo(state.selected);
 }

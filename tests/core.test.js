@@ -45,3 +45,21 @@ test("search ignores case and accents and understands state names", () => {
   assert.ok(q.search.includes(Core.fold("PAHALA")));
   assert.ok(q.search.includes(Core.fold("California")));
 });
+
+test("energy grows about 32 times for each whole magnitude", () => {
+  assert.ok(Math.abs(Core.energyTons(7) / Core.energyTons(6) - 31.62) < 0.01);
+});
+
+test("formatTons uses plain words", () => {
+  assert.equal(Core.formatTons(0.42), "under 1 ton");
+  assert.equal(Core.formatTons(1), "1 ton");
+  assert.equal(Core.formatTons(850), "850 tons");
+  assert.equal(Core.formatTons(15_080), "15,000 tons");
+  assert.equal(Core.formatTons(1_898_000), "1.9 million tons");
+  assert.equal(Core.formatTons(478_000_000), "480 million tons");
+});
+
+test("distanceKm matches a known distance", () => {
+  const tokyo = { lon: 139.69, lat: 35.69 }, osaka = { lon: 135.5, lat: 34.69 };
+  assert.ok(Math.abs(Core.distanceKm(tokyo, osaka) - 397) < 5);
+});

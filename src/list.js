@@ -18,6 +18,7 @@ function drawList() {
     const li = enter.append("li");
     const btn = li.append("button").on("click", (e, q) => {
       pick(q);
+      $("back").focus(); // the list this button sat in is now hidden
       flyTo(q);
     });
     btn.append("i").style("background", (q) => `var(--${q.cls})`);
@@ -37,6 +38,7 @@ function pick(q) {
   state.selected = q;
   state.picked = Boolean(q);
   markSelected();
+  drawDetail();
   draw();
   saveLink();
 }
