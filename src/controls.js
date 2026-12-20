@@ -41,6 +41,7 @@ function update(moveBrush = true) {
   });
   d3.selectAll("#mag button").attr("aria-pressed", (m) => m === state.minMag);
   d3.selectAll("#depth button").attr("aria-pressed", (d) => state.depths.has(d.id));
+  $("plates").setAttribute("aria-pressed", state.showPlates);
   draw();
   saveLink();
 }
@@ -95,6 +96,7 @@ function setupFilters() {
   });
   chip.append("i").style("background", (d) => `var(--${d.id})`);
   chip.append("span").text((d) => d.label);
+  $("plates").onclick = () => { state.showPlates = !state.showPlates; update(); };
   $("play").onclick = play;
   $("search").oninput = (e) => setQuery(e.target.value);
   d3.selectAll("#sort button").on("click", function () { state.sort = this.dataset.sort; drawList(); });
@@ -125,6 +127,6 @@ function downloadCsv() {
 
 function readColors() {
   const css = getComputedStyle(document.documentElement);
-  for (const k of ["page", "ocean", "land", "ink", "shallow", "mid", "deep"])
+  for (const k of ["page", "ocean", "land", "plate", "ink", "shallow", "mid", "deep"])
     colors[k] = css.getPropertyValue(`--${k}`).trim();
 }

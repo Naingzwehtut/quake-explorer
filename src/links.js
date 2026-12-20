@@ -24,6 +24,7 @@ function writeLink() {
   if (state.minMag !== defaultMag()) parts.push(`mag=${state.minMag}`);
   if (state.depths.size < DEPTHS.length)
     parts.push(`depth=${DEPTHS.filter((d) => state.depths.has(d.id)).map((d) => d.id).join(",")}`);
+  if (!state.showPlates) parts.push("plates=off");
   if (state.query) parts.push(`q=${encodeURIComponent(state.query)}`);
   if (state.picked && state.selected) parts.push(`quake=${encodeURIComponent(state.selected.id)}`);
   const hash = parts.length ? `#${parts.join("&")}` : "";
@@ -59,6 +60,7 @@ function showView(link) {
   state.minMag = Core.magnitudeChoices(state.period.floor).includes(mag) ? mag : defaultMag();
   const depths = link.get("depth")?.split(",");
   state.depths = new Set(DEPTHS.map((d) => d.id).filter((id) => !depths || depths.includes(id)));
+  state.showPlates = link.get("plates") !== "off";
   state.hovered = null;
   $("list").replaceChildren();
   showPeriod();

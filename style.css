@@ -3,7 +3,7 @@
   color-scheme: dark;
   --page: #07090c; --ink: #f1f2f3; --ink-2: #9aa0a7; --line: #23282e;
   --bar: #d5d9dd; --bar-off: #333a42;
-  --ocean: #0c1a2c; --land: #2d3a33;
+  --ocean: #0c1a2c; --land: #2d3a33; --plate: rgba(241, 242, 243, .5);
   --shallow: #ffdcb5; --mid: #f7983f; --deep: #c4521a;
 }
 * { box-sizing: border-box; }
@@ -49,10 +49,11 @@ main > :not(.globe) :is(button, a, ol, input, select, #timeline) { pointer-event
 #range button, #mag button, #sort button { border-bottom: 1px solid transparent; }
 #range [aria-pressed=true], #mag [aria-pressed=true], #sort [aria-pressed=true] { border-bottom-color: var(--ink); }
 #depth { margin-top: 10px; }
-#depth button { display: flex; align-items: center; gap: 10px; }
+#depth button, #plates { display: flex; align-items: center; gap: 10px; }
 #depth i, #list i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-#depth [aria-pressed=false] { text-decoration: line-through; }
-#depth [aria-pressed=false] i { opacity: .3; }
+#plates i { width: 10px; height: 2px; background: var(--ink-2); }
+:is(#depth button, #plates)[aria-pressed=false] { text-decoration: line-through; }
+:is(#depth button, #plates)[aria-pressed=false] i { opacity: .3; }
 #size-key { margin-top: 8px; }
 
 .list { grid-area: list; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; }

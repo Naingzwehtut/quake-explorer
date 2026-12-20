@@ -13,7 +13,8 @@ Earthquakes since 1900 on a realistic, interactive globe, built with D3 and WebG
 - **Live:** the past 30 days from the USGS, checked for new quakes every five minutes
 - **History:** any dates since 1900, with famous earthquakes such as [Tōhoku 2011](https://naingzwehtut.github.io/quake-explorer/#period=tohoku-2011) and [every M7 since 1900](https://naingzwehtut.github.io/quake-explorer/#period=m7-1900) built in
 - **Globe:** satellite Earth with terrain shading, city lights, and day and night
-- **Details:** energy, depth, nearby quakes and felt reports for any quake
+- **Plates:** tectonic plate boundaries, which can be switched off
+- **Details:** energy, nearest plate boundary, depth, nearby quakes and felt reports for any quake
 - **Analysis:** charts of magnitude, place, depth and energy for the quakes being shown
 - **Filters:** search by place, or narrow by time, magnitude and depth
 - **Replay:** Play runs through the selected window, with a ripple as each quake happens
@@ -48,7 +49,7 @@ npm test
 
 The files are plain scripts rather than modules, because browsers block modules on pages opened from disk.
 
-`data/` holds the Earth imagery, land shapes for browsers without WebGL 2, and a saved copy of the live feed. `vendor/` holds D3 7 and topojson-client 3.
+`data/` holds the Earth imagery, plate boundaries, land shapes for browsers without WebGL 2, and a saved copy of the live feed. `vendor/` holds D3 7 and topojson-client 3.
 
 ## About the data
 
@@ -59,4 +60,4 @@ The files are plain scripts rather than modules, because browsers block modules 
 
 ## Credits
 
-Earthquake data from the [USGS](https://earthquake.usgs.gov/). Earth imagery from NASA, as packaged in [three-globe](https://github.com/vasturiano/three-globe) (MIT). Land shapes from [world-atlas](https://github.com/topojson/world-atlas) (ISC). D3 and topojson-client are ISC.
+Earthquake data from the [USGS](https://earthquake.usgs.gov/). Earth imagery from NASA, as packaged in [three-globe](https://github.com/vasturiano/three-globe) (MIT). Plate boundaries from the PB2002 model by Peter Bird (2003), [converted by Hugo Ahlenius, Nordpil](https://github.com/fraxen/tectonicplates), under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/). Land shapes from [world-atlas](https://github.com/topojson/world-atlas) (ISC). D3 and topojson-client are ISC.

@@ -107,3 +107,21 @@ test("energySteps adds up in time order", () => {
   assert.deepEqual(steps.map((s) => s.time), [1, 2]);
   assert.ok(Math.abs(steps[1].total - Core.energyTons(5) - Core.energyTons(6)) < 1e-6);
 });
+
+test("nearestBoundary measures to the line, not just its points", () => {
+  const lines = [{ plates: ["A", "B"], points: [[-10, 0], [10, 0]] }, { plates: ["C", "D"], points: [[0, 40], [5, 40]] }];
+  const near = Core.nearestBoundary({ lon: 0, lat: 1 }, lines);
+  assert.deepEqual(near.plates, ["A", "B"]);
+  assert.ok(Math.abs(near.km - 111.2) < 0.5);
+  // Past the end of a line, the distance is to its last point.
+  assert.ok(Math.abs(Core.nearestBoundary({ lon: 12, lat: 0 }, lines).km - 222.4) < 0.5);
+});
+
+test("the plate data is complete and puts Tohoku near the Pacific boundary", () => {
+  globalThis.window = {};
+  require("../data/plates.js");
+  const { names, lines } = window.PLATES;
+  for (const line of lines) for (const code of line.plates) assert.ok(names[code], code);
+  const near = Core.nearestBoundary({ lon: 142.37, lat: 38.3 }, lines);
+  assert.ok(near.plates.includes("PA") && near.km < 250);
+});

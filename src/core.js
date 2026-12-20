@@ -49,6 +49,28 @@ const Core = (() => {
 
   const distanceKm = (a, b) => d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371;
 
+  // The closest plate boundary to a place: { plates, km }.
+  function nearestBoundary({ lon, lat }, lines) {
+    const rad = Math.PI / 180;
+    const vector = ([l, p]) => [Math.cos(p * rad) * Math.cos(l * rad), Math.cos(p * rad) * Math.sin(l * rad), Math.sin(p * rad)];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const angle = (a, b) => Math.acos(Math.min(1, Math.max(-1, dot(a, b))));
+    const p = vector([lon, lat]);
+    let best = null, least = Infinity;
+    for (const line of lines) {
+      const points = line.points.map(vector);
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i], n = cross(a, b), size = Math.hypot(...n);
+        // Beside the segment: distance to its great circle. Otherwise: to the nearer end.
+        const beside = size > 0 && dot(cross(n, a), p) > 0 && dot(cross(b, n), p) > 0;
+        const d = beside ? Math.asin(Math.min(1, Math.abs(dot(p, n)) / size)) : Math.min(angle(p, a), angle(p, b));
+        if (d < least) { least = d; best = line; }
+      }
+    }
+    return best && { plates: best.plates, km: least * 6371 };
+  }
+
   // Days are UTC, and the end day is included. An end of null means today.
   // The ones without a floor get it from their length. `focus` names the place to
   // show first when the strongest quake of the period happened somewhere else.
@@ -121,7 +143,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;
