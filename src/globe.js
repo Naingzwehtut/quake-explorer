@@ -5,7 +5,9 @@ const ctx = canvas.getContext("2d");
 const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
 const geo = d3.geoPath(projection, ctx);
 const land = topojson.feature(WORLD, WORLD.objects.land); // only drawn without WebGL
-const radius = (mag) => 0.8 + 0.42 * Math.max(0, mag - 2) ** 2;
+// Periods that hold only large quakes use smaller dots, or they would all overlap.
+const dotScale = () => ({ 6: 0.7, 7: 0.5 })[state.period?.floor] ?? 1;
+const radius = (mag) => (0.8 + 0.42 * Math.max(0, mag - 2) ** 2) * dotScale();
 let size = { w: 0, h: 0, r: 0, dpr: 1 }, zoom = 1, frame = 0;
 
 const draw = () => { frame ||= requestAnimationFrame(paint); };
@@ -135,14 +137,16 @@ function setupGlobe() {
     });
   $("zoom-in").onclick = () => setZoom(zoom * 1.4);
   $("zoom-out").onclick = () => setZoom(zoom / 1.4);
+}
 
+// The legend for dot sizes, which depend on the loaded period.
+function drawSizeKey() {
+  const svg = d3.select("#size-key").attr("width", 150).attr("height", 56).html("");
   let x = 0;
-  const key = d3.select("#size-key").attr("width", 150).attr("height", 56);
-  for (const m of [5, 6, 7]) {
-    const r = radius(m);
-    key.append("circle").attr("cx", x + r + 1).attr("cy", 36 - r).attr("r", r)
-      .attr("fill", "none").attr("stroke", "var(--ink-2)");
-    key.append("text").attr("x", x + r + 1).attr("y", 52).attr("text-anchor", "middle").text(`M${m}`);
-    x += 2 * r + 16;
+  for (const m of state.period.floor >= 6 ? [7, 8, 9] : [5, 6, 7]) {
+    const r = radius(m), gap = Math.max(r, 10); // leaves room for the label
+    svg.append("circle").attr("cx", x + gap).attr("cy", 36 - r).attr("r", r).attr("fill", "none").attr("stroke", "var(--ink-2)");
+    svg.append("text").attr("x", x + gap).attr("y", 52).attr("text-anchor", "middle").text(`M${m}`);
+    x += 2 * gap + 12;
   }
 }

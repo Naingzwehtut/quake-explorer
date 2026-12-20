@@ -4,6 +4,7 @@
 function showPeriod() {
   const { id, floor, start, end } = state.period;
   $("period").value = id;
+  drawSizeKey();
   $("range").hidden = !isLive();
   $("dates").hidden = id !== "custom";
   if (id === "custom") { $("start").value = start; $("end").value = end; }
