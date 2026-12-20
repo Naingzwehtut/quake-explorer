@@ -19,6 +19,7 @@ const state = {
   quakes: [], loadedAt: 0, extent: null, range: null, minMag: 4.5,
   depths: new Set(DEPTHS.map((d) => d.id)),
   selected: null, hovered: null, playing: null, listAll: false,
+  query: "", sort: "strongest",
   picked: false, // true once the reader chooses a quake, so it belongs in the link
 };
 let shown = []; // quakes passing every filter

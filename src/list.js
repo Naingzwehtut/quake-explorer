@@ -1,9 +1,12 @@
 // The list of quakes and the headline number.
 
 function drawList() {
-  const top = shown.slice(0, state.listAll ? LIST_LONG : LIST_SHORT);
+  // `shown` is already strongest first.
+  const ordered = state.sort === "latest" ? d3.sort(shown, (q) => -q.time) : shown;
+  const top = ordered.slice(0, state.listAll ? LIST_LONG : LIST_SHORT);
+  d3.selectAll("#sort button").attr("aria-pressed", function () { return this.dataset.sort === state.sort; });
   $("more").hidden = shown.length <= LIST_SHORT;
-  $("more").textContent = state.listAll ? "Show fewer" : `Show top ${Math.min(LIST_LONG, shown.length)}`;
+  $("more").textContent = state.listAll ? "Show fewer" : `Show ${Math.min(LIST_LONG, shown.length)}`;
   if (!top.length) {
     const li = document.createElement("li");
     li.className = "empty";
@@ -42,6 +45,6 @@ function drawSummary() {
   $("count").textContent = fmtN(shown.length);
   $("csv").disabled = !shown.length;
   $("summary").textContent = shown.length
-    ? `${shown.length === 1 ? "earthquake" : "earthquakes"} of M${state.minMag} or more. The strongest was M${shown[0].mag.toFixed(1)}.`
+    ? `${shown.length === 1 ? "earthquake" : "earthquakes"} of M${state.minMag} or more${state.query ? ` matching “${state.query}”` : ""}. The strongest was M${shown[0].mag.toFixed(1)}.`
     : "earthquakes match these filters.";
 }

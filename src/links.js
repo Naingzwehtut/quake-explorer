@@ -18,6 +18,7 @@ function saveLink() {
     if (state.minMag !== 4.5) parts.push(`mag=${state.minMag}`);
     if (state.depths.size < DEPTHS.length)
       parts.push(`depth=${DEPTHS.filter((d) => state.depths.has(d.id)).map((d) => d.id).join(",")}`);
+    if (state.query) parts.push(`q=${encodeURIComponent(state.query)}`);
     if (state.picked && state.selected) parts.push(`quake=${encodeURIComponent(state.selected.id)}`);
     const hash = parts.length ? `#${parts.join("&")}` : "";
     if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname + location.search);
@@ -35,8 +36,7 @@ function openLink() {
   state.minMag = [2.5, 4.5, 6].includes(+link.get("mag")) ? +link.get("mag") : 4.5;
   const depths = link.get("depth")?.split(",");
   state.depths = new Set(DEPTHS.map((d) => d.id).filter((id) => !depths || depths.includes(id)));
-  drawTimeline();
-  update();
+  setQuery((link.get("q") ?? "").slice(0, 80));
   const linked = shown.find((q) => q.id === link.get("quake"));
   state.selected = linked ?? shown[0] ?? null;
   state.picked = Boolean(linked);

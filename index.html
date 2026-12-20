@@ -40,7 +40,10 @@
   </div>
 
   <section class="list">
-    <h2>Strongest</h2>
+    <input id="search" type="search" placeholder="Search places" aria-label="Search places" autocomplete="off" spellcheck="false">
+    <div id="sort" role="group" aria-label="Order of the list">
+      <button data-sort="strongest">Strongest</button><button data-sort="latest">Latest</button>
+    </div>
     <ol id="list"></ol>
     <button id="more"></button>
   </section>

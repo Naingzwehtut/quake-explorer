@@ -1,6 +1,14 @@
 // Filters, replay, shortcuts and the CSV download.
 
-const passes = (q) => q.mag >= state.minMag && state.depths.has(q.cls);
+const passes = (q) => q.mag >= state.minMag && state.depths.has(q.cls)
+  && (!state.query || q.search.includes(Core.fold(state.query)));
+
+function setQuery(text) {
+  state.query = text.trim();
+  if ($("search").value.trim() !== state.query) $("search").value = state.query;
+  drawTimeline();
+  update();
+}
 
 function update(moveBrush = true) {
   const [a, b] = state.range;
@@ -58,6 +66,8 @@ function setupFilters() {
   chip.append("i").style("background", (d) => `var(--${d.id})`);
   chip.append("span").text((d) => d.label);
   $("play").onclick = play;
+  $("search").oninput = (e) => setQuery(e.target.value);
+  d3.selectAll("#sort button").on("click", function () { state.sort = this.dataset.sort; drawList(); });
   $("csv").onclick = downloadCsv;
   $("more").onclick = () => { state.listAll = !state.listAll; drawList(); };
 }
@@ -66,8 +76,8 @@ function setupShortcuts() {
   addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     // Space already does something on a focused button, link or summary.
-    if (e.key === " " && !e.target.closest("button, a, summary")) { e.preventDefault(); if (!e.repeat) play(); }
-    else if (e.key === "Escape") { hideTip(); pick(null); }
+    if (e.key === " " && !e.target.closest("button, a, summary, input, select")) { e.preventDefault(); if (!e.repeat) play(); }
+    else if (e.key === "Escape" && e.target.id !== "search") { hideTip(); pick(null); }
   });
 }
 

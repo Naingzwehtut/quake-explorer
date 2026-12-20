@@ -25,3 +25,23 @@ test("parseQuakes drops links that don't go to the USGS", () => {
 test("depthClass splits at 70 and 300 km", () => {
   assert.deepEqual([0, 69.9, 70, 300, 300.1].map(Core.depthClass), ["shallow", "shallow", "mid", "mid", "deep"]);
 });
+
+test("regionOf finds the country, state or sea", () => {
+  const cases = {
+    "295 km ESE of Attu Station, Alaska": "Alaska",
+    "10 km NE of The Geysers, CA": "California",
+    "near the east coast of Honshu, Japan": "Japan",
+    "Fiji region": "Fiji",
+    "south of the Fiji Islands": "Fiji Islands",
+    "southern East Pacific Rise": "southern East Pacific Rise",
+    "12 km S of Delta, B.C., MX": "Mexico",
+    "Unknown location": null,
+  };
+  for (const [place, region] of Object.entries(cases)) assert.equal(Core.regionOf(place), region, place);
+});
+
+test("search ignores case and accents and understands state names", () => {
+  const [q] = parse(feature({ place: "10 km NE of Pāhala, CA" }));
+  assert.ok(q.search.includes(Core.fold("PAHALA")));
+  assert.ok(q.search.includes(Core.fold("California")));
+});
