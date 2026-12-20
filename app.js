@@ -509,6 +509,15 @@ function setupFilters() {
   $("more").onclick = () => { state.listAll = !state.listAll; drawList(); };
 }
 
+function setupShortcuts() {
+  addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Space already does something on a focused button, link or summary.
+    if (e.key === " " && !e.target.closest("button, a, summary")) { e.preventDefault(); if (!e.repeat) play(); }
+    else if (e.key === "Escape") { hideTip(); pick(null); }
+  });
+}
+
 function readColors() {
   const css = getComputedStyle(document.documentElement);
   for (const k of ["page", "ocean", "land", "ink", "shallow", "mid", "deep"])
@@ -523,6 +532,7 @@ function readColors() {
   layoutGlobe();
   await load();
   setupFilters();
+  setupShortcuts();
   openLink();
   addEventListener("hashchange", () => { stopPlay(); openLink(); });
 
