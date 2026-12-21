@@ -199,3 +199,9 @@ test("shared files load before the files that use them", () => {
   before("data/plates.js", "src/globe.js");
   assert.equal(order.at(-1), "src/main.js");
 });
+
+test("search finds countries by their current and former names", () => {
+  const [turkey, burma] = parse(feature({ place: "26 km ENE of Nurdağı, Turkey" }), feature({ place: "Myanmar" }));
+  assert.ok(turkey.search.includes(Core.fold("Türkiye")) && turkey.search.includes("turkey"));
+  assert.ok(burma.search.includes("burma"));
+});

@@ -17,6 +17,9 @@ const Core = (() => {
     return ABBREVIATIONS[last] ?? last;
   }
 
+  // Countries the USGS names differently from what people may search for.
+  const OTHER_NAMES = { Turkey: "Türkiye", Myanmar: "Burma", Eswatini: "Swaziland", Czechia: "Czech Republic" };
+
   function parseQuakes(geojson) {
     return geojson.features
       .filter((f) => f.properties.type === "earthquake" && f.properties.mag != null)
@@ -32,7 +35,7 @@ const Core = (() => {
           alert: ["green", "yellow", "orange", "red"].includes(p.alert) ? p.alert : null,
           tsunami: p.tsunami === 1,
           mmi: p.mmi ?? null, cdi: p.cdi ?? null,
-          place, region, search: fold(`${place} ${region ?? ""}`), time: p.time, felt: p.felt || 0,
+          place, region, search: fold(`${place} ${region ?? ""} ${OTHER_NAMES[region] ?? ""}`), time: p.time, felt: p.felt || 0,
           url: String(p.url).startsWith("https://earthquake.usgs.gov/") ? p.url : null,
         };
       });
