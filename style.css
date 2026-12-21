@@ -123,6 +123,7 @@ footer p { max-width: 85ch; margin-bottom: 8px; font-size: 13px; }
 .settings span { color: var(--ink-2); }
 .settings button { border-bottom: 1px solid transparent; }
 .settings [aria-pressed=true] { color: var(--ink); border-bottom-color: var(--ink); }
+#alert-note:empty { display: none; }
 footer .links { border: 0; flex-wrap: wrap; gap: 4px 24px; }
 #csv:disabled { opacity: .5; cursor: default; }
 summary { cursor: pointer; }

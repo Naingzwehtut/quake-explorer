@@ -139,6 +139,8 @@ function setupFilters() {
   chip.append("i").style("background", (d) => `var(--${d.id})`);
   chip.append("span");
   $("near-clear").onclick = () => setNear(null);
+  d3.selectAll("#alerts button").on("click", function () { setAlerts(this.dataset.alerts === "true"); });
+  showAlertNote("");
   d3.selectAll("#zone button").on("click", function () { changeSetting("utc", this.dataset.utc === "true"); });
   d3.selectAll("#units button").on("click", function () { changeSetting("units", this.dataset.units); });
   $("plates").onclick = () => { state.showPlates = !state.showPlates; update(); };

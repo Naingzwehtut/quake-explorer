@@ -85,7 +85,8 @@ function useData(data, period, saved) {
 // Fetch new quakes without disturbing the view. Skipped while the reader is
 // replaying, dragging or moving through the list; the next check picks it up.
 async function refresh() {
-  const busy = () => !isLive() || document.body.classList.contains("loading") || document.hidden || state.playing || canvas.classList.contains("dragging")
+  // A hidden page still checks when alerts are on, since that is when they matter.
+  const busy = () => !isLive() || document.body.classList.contains("loading") || (document.hidden && !alertsOn()) || state.playing || canvas.classList.contains("dragging")
     || document.querySelector(".list").contains(document.activeElement);
   if (busy() || Date.now() - state.loadedAt < REFRESH_MS) return;
   let data;
@@ -97,7 +98,7 @@ async function refresh() {
   if (busy() || data.metadata.generated <= state.extent[1]) return;
 
   const [a, b] = state.range, [, oldEnd] = state.extent;
-  const selectedId = state.selected?.id;
+  const selectedId = state.selected?.id, known = new Set(state.quakes.map((q) => q.id));
   useData(data, state.period, false);
   const [start, end] = state.extent;
   // A window that reached "now" keeps its length and follows; a past one stays put.
@@ -111,4 +112,33 @@ async function refresh() {
   drawTimeline();
   update();
   drawDetail();
+  announce(state.quakes.filter((q) => !known.has(q.id) && q.mag >= ALERT_MAG && q.time > oldEnd - 3600e3));
+}
+
+/* Alerts: a system notification for each strong new quake, while the page is open. */
+
+const alertsOn = () => settings.alerts && "Notification" in window && Notification.permission === "granted";
+
+async function setAlerts(on) {
+  if (on && !("Notification" in window)) return showAlertNote("This browser can't show alerts.");
+  if (on && Notification.permission !== "granted" && await Notification.requestPermission() !== "granted")
+    return showAlertNote("Alerts are blocked for this page in your browser settings.");
+  settings.alerts = on;
+  saveSettings();
+  showAlertNote(on ? `You'll get an alert for each new quake of M${ALERT_MAG} or more while this page is open.` : "");
+}
+
+function showAlertNote(text) {
+  $("alert-note").textContent = text;
+  d3.selectAll("#alerts button").attr("aria-pressed", function () { return (this.dataset.alerts === "true") === alertsOn(); });
+}
+
+function announce(quakes) {
+  if (!alertsOn()) return;
+  for (const q of quakes.slice(0, 3)) {
+    const note = new Notification(`M${q.mag.toFixed(1)} earthquake`, {
+      body: `${q.place}\n${fmtTime(q.time)}, ${dist(q.depth)} deep`, tag: q.id, icon: "icon-192.png",
+    });
+    note.onclick = () => { window.focus(); pick(q); flyTo(q); note.close(); };
+  }
 }

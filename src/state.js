@@ -4,6 +4,7 @@ const DAY = 864e5;
 const CATALOG = "https://earthquake.usgs.gov/fdsnws/event/1/query";
 const NEARBY_KM = 100;
 const CATALOG_LIMIT = 20000; // the most the USGS returns at once
+const ALERT_MAG = 6;
 const REFRESH_MS = 5 * 60e3;
 const PLAY_MS = 18000; // time taken to replay the full month
 const SETTINGS_KEY = "quake-explorer-settings";
