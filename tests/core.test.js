@@ -179,3 +179,23 @@ test("a link written by viewHash reads back as the same period", () => {
   const read = Core.readPeriod(new URLSearchParams(hash.slice(1)), NOW);
   assert.deepEqual([read.id, read.start, read.end], ["custom", "2010-06-01", "2010-06-10"]);
 });
+
+test("every script on the page exists and is valid JavaScript", () => {
+  const { readFileSync } = require("node:fs");
+  const { Script } = require("node:vm");
+  const root = `${__dirname}/../`;
+  const scripts = [...readFileSync(`${root}index.html`, "utf8").matchAll(/<script src="(.+?)"/g)].map((m) => m[1]);
+  assert.ok(scripts.length > 10);
+  for (const file of [...scripts, "sw.js"]) assert.doesNotThrow(() => new Script(readFileSync(root + file, "utf8"), { filename: file }), file);
+});
+
+test("shared files load before the files that use them", () => {
+  const { readFileSync } = require("node:fs");
+  const order = [...readFileSync(`${__dirname}/../index.html`, "utf8").matchAll(/<script src="(.+?)"/g)].map((m) => m[1]);
+  const before = (a, b) => assert.ok(order.indexOf(a) < order.indexOf(b), `${a} must come before ${b}`);
+  for (const file of order.filter((f) => f.startsWith("src/") && f !== "src/core.js")) before("src/core.js", file);
+  before("vendor/d3.min.js", "src/core.js");
+  before("src/state.js", "src/globe.js");
+  before("data/plates.js", "src/globe.js");
+  assert.equal(order.at(-1), "src/main.js");
+});
