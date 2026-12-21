@@ -30,7 +30,7 @@ function drawTimeline() {
   tl.attr("height", H);
   tx = d3.scaleTime(state.extent, [left, W]);
   const pool = state.quakes.filter(passes);
-  bin = Core.binFor((state.extent[1] - state.extent[0]) / DAY, !isLive());
+  bin = Core.binFor((state.extent[1] - state.extent[0]) / DAY, !isLive() || settings.utc);
   const groups = d3.group(pool, (q) => +bin.interval(q.time));
   bins = bin.interval.range(bin.interval(state.extent[0]), state.extent[1]).map((start) => {
     const v = groups.get(+start) ?? [];

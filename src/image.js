@@ -21,7 +21,7 @@ async function saveImage() {
   c.fillStyle = colors.page; // covers a zoomed-in globe behind the caption
   c.fillRect(0, side, side, caption);
 
-  const day = d3.timeFormat("%b %-d, %Y"), [from, to] = state.range.map((t) => day(t));
+  const day = fmt("%b %-d, %Y"), [from, to] = state.range.map((t) => day(t));
   const write = (text, y, px, color, weight = 400) => {
     c.font = `${weight} ${px * dpr}px system-ui, "Segoe UI", sans-serif`;
     c.fillStyle = color;

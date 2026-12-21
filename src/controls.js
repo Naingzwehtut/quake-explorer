@@ -78,6 +78,7 @@ function update(moveBrush = true) {
   });
   d3.selectAll("#mag button").attr("aria-pressed", (m) => m === state.minMag);
   d3.selectAll("#depth button").attr("aria-pressed", (d) => state.depths.has(d.id));
+  d3.selectAll("#zone button").attr("aria-pressed", function () { return (this.dataset.utc === "true") === settings.utc; });
   d3.selectAll("#units button").attr("aria-pressed", function () { return this.dataset.units === settings.units; });
   $("near").hidden = !state.near;
   if (state.near) $("near-place").textContent = `Within ${dist(NEARBY_KM)} of the M${state.near.mag.toFixed(1)}, ${state.near.place}`;
@@ -138,6 +139,7 @@ function setupFilters() {
   chip.append("i").style("background", (d) => `var(--${d.id})`);
   chip.append("span");
   $("near-clear").onclick = () => setNear(null);
+  d3.selectAll("#zone button").on("click", function () { changeSetting("utc", this.dataset.utc === "true"); });
   d3.selectAll("#units button").on("click", function () { changeSetting("units", this.dataset.units); });
   $("plates").onclick = () => { state.showPlates = !state.showPlates; update(); };
   $("play").onclick = play;

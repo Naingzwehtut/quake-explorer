@@ -20,7 +20,8 @@ function drawDetail() {
   const stronger = nearby.filter((o) => o.mag > q.mag).length;
   const boundary = Core.nearestBoundary(q, PLATES.lines);
   const facts = [
-    ["When", `${fmtTime(q.time)} your time`, fmtUtc(q.time)],
+    ["When", settings.utc ? fmtUtc(q.time) : `${fmtTime(q.time)} your time`,
+      settings.utc ? `${d3.timeFormat("%b %-d, %Y, %H:%M")(q.time)} your time` : fmtUtc(q.time)],
     ["Depth", dist(q.depth), { shallow: "Shallow", mid: "Intermediate", deep: "Deep" }[q.cls]],
     ["Plates", `${capital(dist(boundary.km))} from a boundary`,
       `Between the ${boundary.plates.map((code) => PLATES.names[code]).join(" and ")} plates`],

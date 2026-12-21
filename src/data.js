@@ -77,7 +77,7 @@ function useData(data, period, saved) {
   state.loadedAt = Date.now();
   $("status").textContent = saved
     ? `Live feed unavailable. Showing a saved copy from ${d3.timeFormat("%b %-d, %Y")(generated)}.`
-    : isLive() ? `Live, updated ${fmtTime(generated)}.`
+    : isLive() ? `Live, updated ${fmtTime(generated)}${settings.utc ? " UTC" : ""}.`
       : `${period.label}: quakes of M${period.floor} or more from the USGS catalogue.`
         + (data.features.length >= CATALOG_LIMIT ? ` Only the strongest ${fmtN(CATALOG_LIMIT)} are included.` : "");
 }

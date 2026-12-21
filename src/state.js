@@ -18,9 +18,10 @@ const DEPTHS = [
   { id: "deep", label: () => `Deep, over ${dist(300)}` },
 ];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const fmtShort = d3.timeFormat("%b %-d, %H:%M"), fmtLong = d3.timeFormat("%b %-d, %Y, %H:%M");
+// Formats in the reader's time zone, or in UTC when they choose it.
+const fmt = (spec) => (settings.utc ? d3.utcFormat : d3.timeFormat)(spec);
 const isLive = () => state.period?.id === "live";
-const fmtTime = (t) => (isLive() ? fmtShort : fmtLong)(t);
+const fmtTime = (t) => fmt(isLive() ? "%b %-d, %H:%M" : "%b %-d, %Y, %H:%M")(t);
 const fmtN = d3.format(",");
 const $ = (id) => document.getElementById(id);
 const plural = (n) => `${fmtN(n)} ${n === 1 ? "quake" : "quakes"}`;
