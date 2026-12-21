@@ -66,3 +66,7 @@ The files are plain scripts rather than modules, because browsers block modules 
 ## Credits
 
 Earthquake data from the [USGS](https://earthquake.usgs.gov/). Earth imagery from NASA, as packaged in [three-globe](https://github.com/vasturiano/three-globe) (MIT). Plate boundaries from the PB2002 model by Peter Bird (2003), [converted by Hugo Ahlenius, Nordpil](https://github.com/fraxen/tectonicplates), under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/). Land shapes from [world-atlas](https://github.com/topojson/world-atlas) (ISC). D3 and topojson-client are ISC.
+
+## License
+
+The code is under the [MIT License](LICENSE). The data and libraries in `data/` and `vendor/` keep their own licenses, listed under Credits.

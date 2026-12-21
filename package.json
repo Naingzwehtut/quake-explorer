@@ -5,5 +5,6 @@
   "description": "Earthquakes since 1900 on a realistic, interactive globe",
   "scripts": {
     "test": "node --test"
-  }
+  },
+  "license": "MIT"
 }
