@@ -25,7 +25,7 @@ Earthquakes since 1900 on a realistic, interactive globe, built with D3 and WebG
 - **Sharing:** the address always holds the exact view, and the quakes shown can be saved as CSV, or the globe as an image
 - **App:** install it from the browser; it also opens without a connection, with saved data
 
-Keyboard: Space plays or stops, Escape clears the selection, arrow keys turn the focused globe.
+Keyboard: press <kbd>?</kbd> on the page for the full list of shortcuts.
 
 ## Run it yourself
 

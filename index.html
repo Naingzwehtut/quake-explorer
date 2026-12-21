@@ -98,7 +98,6 @@
 <footer>
   <p><span id="status"></span> Quakes smaller than about M4.5 are reported mostly for the United States, so M2.5+ overstates activity there. Day and night are shown for the end of the period. Times are in your time zone unless you choose UTC below.</p>
   <p>Data: <a href="https://earthquake.usgs.gov/earthquakes/feed/">USGS</a>. Earth imagery: NASA. Plate boundaries: <a href="https://github.com/fraxen/tectonicplates">Peter Bird (2003), Hugo Ahlenius and Nordpil</a>, under <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By</a>.</p>
-  <p>Keyboard: Space plays or stops, Escape clears the selected quake, and arrow keys turn the globe when it is focused.</p>
   <div class="settings" role="group" aria-label="Settings">
     <div id="units" role="group" aria-label="Distances"><span>Distances</span><button data-units="km">Kilometres</button><button data-units="mi">Miles</button></div>
     <div id="zone" role="group" aria-label="Times"><span>Times</span><button data-utc="false">Your time zone</button><button data-utc="true">UTC</button></div>
@@ -108,12 +107,27 @@
   <div class="links">
     <button id="csv">Download the quakes shown (CSV)</button>
     <button id="image">Save the globe as an image</button>
+    <button id="help-open">Keyboard shortcuts</button>
   </div>
   <details>
     <summary>Counts as a table</summary>
     <table><thead><tr><th id="bin-name">Day</th><th>Quakes</th><th>Strongest</th></tr></thead><tbody id="bins"></tbody></table>
   </details>
 </footer>
+
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title">Keyboard shortcuts</h2>
+  <dl>
+    <dt><kbd>Space</kbd></dt><dd>Play or stop the replay</dd>
+    <dt><kbd>/</kbd></dt><dd>Search places</dd>
+    <dt><kbd>S</kbd></dt><dd>Spin the globe, or stop it</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Clear the selected quake</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Turn the globe, once it has focus</dd>
+    <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom, once the globe has focus</dd>
+    <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+  </dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
 
 <div id="tip" hidden></div>
 <script src="vendor/d3.min.js"></script>

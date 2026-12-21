@@ -149,12 +149,17 @@ function setupFilters() {
   d3.selectAll("#sort button").on("click", function () { setSort(this.dataset.sort); });
   $("csv").onclick = downloadCsv;
   $("image").onclick = saveImage;
+  $("help-open").onclick = () => $("help").showModal();
   $("more").onclick = () => { state.listAll = !state.listAll; drawList(); };
 }
 
 function setupShortcuts() {
   addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || $("help").open) return;
+    const typing = e.target.closest("input, select, textarea");
+    if (!typing && e.key === "?") { e.preventDefault(); $("help").showModal(); return; }
+    if (!typing && e.key === "/") { e.preventDefault(); $("search").focus(); return; }
+    if (!typing && (e.key === "s" || e.key === "S")) { setSpin(!spinner); return; }
     // Space already does something on a focused button, link or summary.
     if (e.key === " " && !e.target.closest("button, a, summary, input, select")) { e.preventDefault(); if (!e.repeat) play(); }
     else if (e.key === "Escape" && e.target.id !== "search") { hideTip(); pick(null); }
