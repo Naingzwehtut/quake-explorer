@@ -95,6 +95,8 @@ dd small { display: block; font-size: 12px; }
 #window { color: var(--ink-2); text-align: center; margin-bottom: 4px; }
 .zoom { display: flex; }
 .zoom #spin { font-size: 17px; }
+.zoom #full { font-size: 15px; }
+main:fullscreen { background: var(--page); }
 .zoom #spin[aria-pressed=true] { color: var(--ink); }
 .zoom button { width: 36px; min-height: 44px; font-size: 20px; }
 svg { display: block; overflow: visible; }

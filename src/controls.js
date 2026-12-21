@@ -162,6 +162,7 @@ function setupShortcuts() {
     // The search box is hidden while a quake is open, so go back to the list first.
     if (!typing && e.key === "/") { e.preventDefault(); if (state.picked) pick(null); $("search").focus(); return; }
     if (!typing && (e.key === "s" || e.key === "S")) { setSpin(!spinner); return; }
+    if (!typing && (e.key === "f" || e.key === "F")) { toggleFull(); return; }
     // Space already does something on a focused button, link or summary.
     if (e.key === " " && !e.target.closest("button, a, summary, input, select")) { e.preventDefault(); if (!e.repeat) play(); }
     else if (e.key === "Escape" && e.target.id !== "search") { hideTip(); pick(null); }

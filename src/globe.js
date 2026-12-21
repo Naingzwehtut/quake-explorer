@@ -120,6 +120,12 @@ function setSpin(on) {
   $("spin").setAttribute("aria-pressed", on);
 }
 
+function toggleFull() {
+  if (!document.fullscreenEnabled) return;
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.querySelector("main").requestFullscreen().catch(() => {});
+}
+
 function flyTo(q) {
   setSpin(false);
   const target = [-q.lon, Math.max(-60, Math.min(60, -q.lat)), 0];
@@ -170,6 +176,12 @@ function setupGlobe() {
       e.preventDefault();
     });
   $("spin").onclick = () => setSpin(!spinner);
+  // Not every browser can show part of a page full screen, iPhones among them.
+  $("full").hidden = !document.fullscreenEnabled;
+  $("full").onclick = toggleFull;
+  document.addEventListener("fullscreenchange", () => {
+    $("full").setAttribute("aria-label", document.fullscreenElement ? "Leave full screen" : "Full screen");
+  });
   $("zoom-in").onclick = () => setZoom(zoom * 1.4);
   $("zoom-out").onclick = () => setZoom(zoom / 1.4);
 }
