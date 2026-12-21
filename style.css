@@ -86,7 +86,7 @@ dl { display: grid; grid-template-columns: 70px 1fr; margin: 0; }
 dt, dd { margin: 0; padding: 8px 0; border-top: 1px solid var(--line); }
 dt, dd small { color: var(--ink-2); }
 dd small { display: block; font-size: 12px; }
-.links { display: flex; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding-top: 6px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; border-top: 1px solid var(--line); padding-top: 6px; }
 .links > * { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 .time { grid-area: time; display: grid; grid-template-columns: 44px 1fr auto; gap: 20px; align-items: end; }

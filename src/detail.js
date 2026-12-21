@@ -56,7 +56,11 @@ function drawDetail() {
     try { await navigator.clipboard.writeText(location.href); } catch { done = false; }
     this.textContent = done ? "Copied" : "Copy it from the address bar";
   });
-  if (q.url) links.append("a").attr("href", q.url).attr("target", "_blank").attr("rel", "noopener").text("USGS page");
+  if (q.url) {
+    links.append("a").attr("href", q.url).attr("target", "_blank").attr("rel", "noopener").text("USGS page");
+    // The USGS collects "Did you feel it?" reports for every event, old ones included.
+    links.append("a").attr("href", `${q.url}/tellus`).attr("target", "_blank").attr("rel", "noopener").text("Felt it? Tell the USGS");
+  }
 }
 
 // When the surrounding quakes happened: foreshocks to the left of the marker,
