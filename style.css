@@ -102,6 +102,7 @@ svg { display: block; overflow: visible; }
 svg text { fill: var(--ink-2); font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
 .brush .selection { fill: var(--ink); fill-opacity: .08; stroke: none; }
 
+#frequency .fit { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
 #analysis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 72px; max-width: 1200px; margin: 0 auto; padding: 72px 32px 56px; }
 figure { margin: 0; min-width: 0; }
 h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }

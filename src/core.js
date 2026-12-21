@@ -182,6 +182,25 @@ const Core = (() => {
     return d3.range(min, top + 0.25, 0.5).map((from) => ({ from, n: counts.get(from) ?? 0 }));
   }
 
+  // Number of quakes at or above each tenth of a magnitude.
+  function cumulativeCounts(quakes, min) {
+    const tenth = (m) => Math.round(m * 10) / 10;
+    const top = tenth(d3.max(quakes, (q) => q.mag) ?? min);
+    const mags = quakes.map((q) => tenth(q.mag)).sort(d3.ascending);
+    return d3.range(Math.round(min * 10), Math.round(top * 10) + 1).map((t) => t / 10)
+      .map((mag) => ({ mag, n: mags.length - d3.bisectLeft(mags, mag - 1e-9) }));
+  }
+
+  // The Gutenberg-Richter b-value: how fast quakes get rarer as they get
+  // stronger. Aki's (1965) maximum likelihood estimate, with magnitudes in
+  // tenths, assuming every quake from the minimum up is in the catalogue.
+  function bValue(quakes, min) {
+    const used = quakes.filter((q) => q.mag >= min - 1e-9);
+    if (used.length < 50) return null;
+    const b = Math.LOG10E / (d3.mean(used, (q) => q.mag) - (min - 0.05));
+    return { b, a: Math.log10(used.length) + b * min, n: used.length, error: b / Math.sqrt(used.length) };
+  }
+
   function topRegions(quakes, limit) {
     const groups = d3.rollups(quakes.filter((q) => q.region), (v) => ({ n: v.length, max: d3.max(v, (q) => q.mag) }), (q) => q.region);
     return groups.map(([region, v]) => ({ region, ...v }))
@@ -194,7 +213,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

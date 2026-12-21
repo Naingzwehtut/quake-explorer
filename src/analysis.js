@@ -24,6 +24,7 @@ function drawAnalysis() {
   drawRegions();
   drawDepths();
   drawEnergy();
+  drawFrequency();
 }
 
 function drawMagnitudes() {
@@ -127,6 +128,31 @@ function drawEnergy() {
     showTip(e.clientX, e.clientY, `${Core.formatTons(s.total)} of TNT`,
       [`Total after ${fmtTime(s.time)}`, `M${s.quake.mag.toFixed(1)}, ${s.quake.place}`]);
   }).on("pointerleave", () => { cross.attr("visibility", "hidden"); hideTip(); });
+}
+
+// Quakes at or above each magnitude, on a log scale, where the Gutenberg-Richter
+// law is a straight line. Its slope, the b-value, is close to 1 worldwide.
+function drawFrequency() {
+  const [svg, W, H] = chart("#frequency"), left = 44, base = H - 22;
+  const rows = Core.cumulativeCounts(shown, state.minMag), fit = Core.bValue(shown, state.minMag);
+  const x = d3.scaleLinear([state.minMag, Math.max(state.minMag + 2, rows.at(-1).mag)], [left + 6, W - 6]);
+  const top = 10 ** Math.ceil(Math.log10(Math.max(10, rows[0].n)));
+  const y = d3.scaleLog([1, top], [base, 8]).clamp(true);
+  const ticks = d3.range(0, Math.log10(top) + 1).map((p) => 10 ** p);
+  rules(svg, ticks.map((t) => ({ x1: left, x2: W, y: y(t) })));
+  labels(svg, "ytick", ticks.map((t) => ({ x: left - 8, y: y(t), dy: "0.35em", anchor: "end", text: compactTons(t) })));
+  labels(svg, "tick", x.ticks(5).filter(Number.isInteger).concat(x.ticks(5).filter((m) => !Number.isInteger(m)))
+    .map((m) => ({ x: x(m), y: H - 4, text: `M${m}` })));
+  const [m0, m1] = x.domain(), line = fit ? [[m0, fit.a - fit.b * m0], [m1, Math.max(0, fit.a - fit.b * m1)]] : [];
+  svg.selectAll("path.fit").data(fit ? [line] : []).join("path").attr("class", "fit")
+    .attr("d", (d) => d3.line((p) => x(p[0]), (p) => y(10 ** p[1]))(d));
+  svg.selectAll("circle").data(rows.filter((r) => r.n), (r) => r.mag).join("circle")
+    .attr("cx", (r) => x(r.mag)).attr("cy", (r) => y(r.n)).attr("r", 3).attr("fill", "var(--bar)")
+    .on("pointermove", (e, r) => showTip(e.clientX, e.clientY, plural(r.n), [`M${r.mag.toFixed(1)} or more`]))
+    .on("pointerleave", hideTip);
+  $("frequency-note").textContent = fit
+    ? `The fitted line falls by a factor of ${(10 ** fit.b).toFixed(1)} per magnitude: b = ${fit.b.toFixed(2)} ± ${fit.error.toFixed(2)}, against about 1 worldwide.`
+    : "Too few quakes to fit a line.";
 }
 
 function openFromChart(q) {

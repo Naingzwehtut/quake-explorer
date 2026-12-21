@@ -19,6 +19,7 @@ Earthquakes since 1900 on a realistic, interactive globe, built with D3 and WebG
 - **Nearest to you:** sort by distance from your location, which never leaves the page
 - **Alerts:** a notification for each new M6+ quake while the page is open
 - **Settings:** kilometres or miles, your time zone or UTC, remembered between visits
+- **Gutenberg-Richter chart:** how quickly quakes get rarer with size, with the b-value estimated from the data
 - **Analysis:** charts of magnitude, place, depth and energy for the quakes being shown
 - **Filters:** search by place, or narrow by time, magnitude and depth
 - **Replay:** Play runs through the selected window, with a ripple as each quake happens

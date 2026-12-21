@@ -218,3 +218,25 @@ test("readSettings keeps only valid choices", () => {
   assert.deepEqual(Core.readSettings("not json"), { units: "km", utc: false, alerts: false });
   assert.deepEqual(Core.readSettings(null), { units: "km", utc: false, alerts: false });
 });
+
+test("bValue recovers the slope of a Gutenberg-Richter sample", () => {
+  // Ten times fewer quakes for each step up in magnitude means b = 1.
+  const quakes = [];
+  for (let m = 4.5; m < 7.05; m += 0.1) {
+    const n = Math.round(10000 * 10 ** -(m - 4.5)) - Math.round(10000 * 10 ** -(m + 0.1 - 4.5));
+    for (let i = 0; i < n; i++) quakes.push({ mag: Math.round(m * 10) / 10 });
+  }
+  const b = Core.bValue(quakes, 4.5);
+  assert.ok(Math.abs(b.b - 1) < 0.05, `b was ${b.b}`);
+  assert.equal(b.n, quakes.length);
+});
+
+test("bValue needs enough quakes", () => {
+  assert.equal(Core.bValue([{ mag: 5 }, { mag: 6 }], 4.5), null);
+});
+
+test("cumulativeCounts counts quakes at or above each step", () => {
+  const rows = Core.cumulativeCounts([{ mag: 4.5 }, { mag: 4.6 }, { mag: 5.04 }], 4.5);
+  assert.deepEqual(rows.slice(0, 2), [{ mag: 4.5, n: 3 }, { mag: 4.6, n: 2 }]);
+  assert.deepEqual(rows.at(-1), { mag: 5, n: 1 });
+});
