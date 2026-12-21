@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4
+
+- Distances in kilometres or miles, and times in your time zone or UTC. Both are remembered between visits.
+- Alerts for new M6+ quakes while the page is open.
+- A button, and the S key, to spin the globe slowly.
+- A link from each quake to the USGS "Did you feel it?" form.
+- A keyboard shortcuts panel. Press ? to open it.
+
 ## 2.3
 
 - Quake details show the USGS impact alert, the tsunami flag and the strongest shaking on the Mercalli scale.
