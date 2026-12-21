@@ -1,8 +1,5 @@
 // Keeps the current view in the address.
 
-// The address holds whatever differs from the default view, for example
-// #days=7&mag=2.5&depth=shallow,mid&quake=us7000abcd
-const isoMinute = (t) => new Date(t).toISOString().slice(0, 16) + "Z";
 let saveTimer;
 
 function saveLink() {
@@ -12,23 +9,13 @@ function saveLink() {
 
 function writeLink() {
   if (!state.period) return;
-  const parts = [];
-  const { id, start: firstDay, end: lastDay } = state.period;
-  if (id === "custom") parts.push(`start=${firstDay}&end=${lastDay}`);
-  else if (id !== "live") parts.push(`period=${id}`);
-  const [a, b] = state.range, [start, end] = state.extent;
-  if (a !== start || b !== end) {
-    const days = isLive() && [1, 7].find((d) => b === end && a === end - d * DAY);
-    parts.push(days ? `days=${days}` : `from=${isoMinute(a)}&to=${isoMinute(b)}`);
-  }
-  if (state.minMag !== defaultMag()) parts.push(`mag=${state.minMag}`);
-  if (state.depths.size < DEPTHS.length)
-    parts.push(`depth=${DEPTHS.filter((d) => state.depths.has(d.id)).map((d) => d.id).join(",")}`);
-  if (!state.showPlates) parts.push("plates=off");
-  if (state.near) parts.push(`near=${encodeURIComponent(state.near.id)}`);
-  if (state.query) parts.push(`q=${encodeURIComponent(state.query)}`);
-  if (state.picked && state.selected) parts.push(`quake=${encodeURIComponent(state.selected.id)}`);
-  const hash = parts.length ? `#${parts.join("&")}` : "";
+  const hash = Core.viewHash({
+    period: state.period, extent: state.extent, range: state.range, live: isLive(),
+    minMag: state.minMag, defaultMag: defaultMag(),
+    depths: DEPTHS.map((d) => d.id).filter((id) => state.depths.has(id)), allDepths: DEPTHS.length,
+    showPlates: state.showPlates, near: state.near?.id, query: state.query,
+    quake: state.picked ? state.selected?.id : null,
+  });
   if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname + location.search);
 }
 

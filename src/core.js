@@ -122,6 +122,26 @@ const Core = (() => {
     return makePeriod({ start: params.get("start"), end: params.get("end") ?? "" }, now) ?? live;
   }
 
+  // The address for a view, holding only what differs from the default, for
+  // example #days=7&mag=2.5&depth=shallow,mid&quake=us7000abcd
+  function viewHash(v) {
+    const minute = (t) => `${new Date(t).toISOString().slice(0, 16)}Z`;
+    const parts = [];
+    if (v.period.id === "custom") parts.push(`start=${v.period.start}&end=${v.period.end}`);
+    else if (v.period.id !== "live") parts.push(`period=${v.period.id}`);
+    const [a, b] = v.range, [start, end] = v.extent;
+    if (a !== start || b !== end) {
+      const days = v.live && [1, 7].find((d) => b === end && a === end - d * DAY_MS);
+      parts.push(days ? `days=${days}` : `from=${minute(a)}&to=${minute(b)}`);
+    }
+    if (v.minMag !== v.defaultMag) parts.push(`mag=${v.minMag}`);
+    if (v.depths.length < v.allDepths) parts.push(`depth=${v.depths.join(",")}`);
+    if (!v.showPlates) parts.push("plates=off");
+    for (const [name, value] of [["near", v.near], ["q", v.query], ["quake", v.quake]])
+      if (value) parts.push(`${name}=${encodeURIComponent(value)}`);
+    return parts.length ? `#${parts.join("&")}` : "";
+  }
+
   // How to group a period for the bar chart. History uses UTC, live uses local time.
   function binFor(days, utc = true) {
     const pick = (unit, name, tick, full) => ({
@@ -155,7 +175,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

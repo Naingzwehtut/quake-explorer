@@ -147,3 +147,35 @@ test("shakingLabel names the Mercalli intensity", () => {
   assert.equal(Core.shakingLabel(10.4), "X, extreme");
   assert.equal(Core.shakingLabel(null), null);
 });
+
+const view = (changes = {}) => ({
+  period: { id: "live" }, extent: [0, 30 * 864e5], range: [0, 30 * 864e5], live: true,
+  minMag: 4.5, defaultMag: 4.5, depths: ["shallow", "mid", "deep"], allDepths: 3,
+  showPlates: true, near: null, query: "", quake: null, ...changes,
+});
+
+test("viewHash is empty for the default view", () => {
+  assert.equal(Core.viewHash(view()), "");
+});
+
+test("viewHash writes only what differs from the default", () => {
+  const end = 30 * 864e5;
+  assert.equal(Core.viewHash(view({ range: [end - 7 * 864e5, end] })), "#days=7");
+  assert.equal(Core.viewHash(view({ range: [864e5, 2 * 864e5] })), "#from=1970-01-02T00:00Z&to=1970-01-03T00:00Z");
+  assert.equal(Core.viewHash(view({ minMag: 6, depths: ["deep"], showPlates: false })), "#mag=6&depth=deep&plates=off");
+  assert.equal(Core.viewHash(view({ query: "Pāhala & co", quake: "us1" })), "#q=P%C4%81hala%20%26%20co&quake=us1");
+});
+
+test("viewHash names the period, and a custom one by its dates", () => {
+  const past = { extent: [1, 2], range: [1, 2], live: false };
+  assert.equal(Core.viewHash(view({ ...past, period: { id: "tohoku-2011" } })), "#period=tohoku-2011");
+  assert.equal(Core.viewHash(view({ ...past, period: { id: "custom", start: "2010-06-01", end: "2010-06-10" } })),
+    "#start=2010-06-01&end=2010-06-10");
+});
+
+test("a link written by viewHash reads back as the same period", () => {
+  const custom = { id: "custom", start: "2010-06-01", end: "2010-06-10" };
+  const hash = Core.viewHash(view({ period: custom, extent: [1, 2], range: [1, 2], live: false }));
+  const read = Core.readPeriod(new URLSearchParams(hash.slice(1)), NOW);
+  assert.deepEqual([read.id, read.start, read.end], ["custom", "2010-06-01", "2010-06-10"]);
+});
