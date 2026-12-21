@@ -29,6 +29,8 @@ const Core = (() => {
         return {
           id: f.id, lon, lat, depth, cls: depthClass(depth),
           mag: Math.round(p.mag * 10) / 10,
+          alert: ["green", "yellow", "orange", "red"].includes(p.alert) ? p.alert : null,
+          tsunami: p.tsunami === 1,
           place, region, search: fold(`${place} ${region ?? ""}`), time: p.time, felt: p.felt || 0,
           url: String(p.url).startsWith("https://earthquake.usgs.gov/") ? p.url : null,
         };

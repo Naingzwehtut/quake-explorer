@@ -1,5 +1,12 @@
 // Everything known about the selected quake. Takes the place of the list.
 
+// What each level of the USGS PAGER alert estimates.
+const ALERTS = {
+  green: "Little or no damage or loss of life expected",
+  yellow: "Some damage and deaths possible",
+  orange: "Significant damage and deaths likely",
+  red: "Extensive damage and many deaths probable",
+};
 const fmtUtc = d3.utcFormat("%Y-%m-%d %H:%M:%S UTC");
 const degrees = (v, positive, negative) => `${Math.abs(v).toFixed(2)}°${v < 0 ? negative : positive}`;
 
@@ -17,6 +24,8 @@ function drawDetail() {
     ["Depth", `${fmtN(Math.round(q.depth))} km`, { shallow: "Shallow", mid: "Intermediate", deep: "Deep" }[q.cls]],
     ["Plates", `${boundary.km < 1 ? "Under 1" : fmtN(Math.round(boundary.km))} km from a boundary`,
       `Between the ${boundary.plates.map((code) => PLATES.names[code]).join(" and ")} plates`],
+    ...(q.alert ? [["Impact", `${q.alert[0].toUpperCase()}${q.alert.slice(1)} alert`, ALERTS[q.alert]]] : []),
+    ...(q.tsunami ? [["Tsunami", "Flagged by the USGS", "It links to tsunami warning centres. This doesn't mean a tsunami happened."]] : []),
     ["Energy", `About ${Core.formatTons(Core.energyTons(q.mag))} of TNT`, "Estimated from the magnitude"],
     ["Nearby", nearby.length ? `${plural(nearby.length)} within ${NEARBY_KM} km` : `No others within ${NEARBY_KM} km`,
       nearby.length ? `${stronger ? fmtN(stronger) : "None"} stronger than this one, in this period` : "In this period"],

@@ -135,3 +135,8 @@ test("the offline file list matches the scripts on the page", () => {
   for (const script of scripts) assert.ok(files.includes(script), `${script} is missing from sw.js`);
   for (const file of files) assert.ok(existsSync(root + file), `${file} doesn't exist`);
 });
+
+test("parseQuakes keeps only known alert levels", () => {
+  const [a, b, c] = parse(feature({ alert: "red", tsunami: 1 }), feature({ alert: "<b>", tsunami: 0 }), feature());
+  assert.deepEqual([a.alert, a.tsunami, b.alert, b.tsunami, c.alert], ["red", true, null, false, null]);
+});
