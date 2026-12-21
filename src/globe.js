@@ -122,7 +122,7 @@ function rotateBy(dx, dy) {
 }
 
 function quakeTip(q, x, y) {
-  showTip(x, y, `M${q.mag.toFixed(1)}`, [q.place, fmtTime(q.time), `${Math.round(q.depth)} km deep`]);
+  showTip(x, y, `M${q.mag.toFixed(1)}`, [q.place, fmtTime(q.time), `${dist(q.depth)} deep`]);
 }
 
 function setupGlobe() {

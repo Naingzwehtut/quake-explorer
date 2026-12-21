@@ -41,6 +41,22 @@ const Core = (() => {
       });
   }
 
+  function formatDistance(km, units) {
+    const value = units === "mi" ? km / 1.609344 : km;
+    return value < 1 ? `under 1 ${units}` : `${Math.round(value).toLocaleString("en-US")} ${units}`;
+  }
+
+  // Settings saved in the browser, with anything unknown replaced by the default.
+  function readSettings(text) {
+    let saved = {};
+    try { saved = JSON.parse(text) ?? {}; } catch { /* keep the defaults */ }
+    return {
+      units: saved.units === "mi" ? "mi" : "km",
+      utc: saved.utc === true,
+      alerts: saved.alerts === true,
+    };
+  }
+
   // Modified Mercalli intensity, as the USGS words it.
   const SHAKING = ["not felt", "weak", "weak", "light", "moderate", "strong", "very strong", "severe", "violent", "extreme"];
   const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
@@ -178,7 +194,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

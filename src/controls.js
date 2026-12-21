@@ -43,6 +43,14 @@ function findHome() {
   { timeout: 15000, maximumAge: 600000 });
 }
 
+function changeSetting(name, value) {
+  settings[name] = value;
+  saveSettings();
+  drawTimeline();
+  update();
+  drawDetail();
+}
+
 function setNear(q) {
   state.near = q;
   drawTimeline();
@@ -70,8 +78,10 @@ function update(moveBrush = true) {
   });
   d3.selectAll("#mag button").attr("aria-pressed", (m) => m === state.minMag);
   d3.selectAll("#depth button").attr("aria-pressed", (d) => state.depths.has(d.id));
+  d3.selectAll("#units button").attr("aria-pressed", function () { return this.dataset.units === settings.units; });
   $("near").hidden = !state.near;
-  if (state.near) $("near-place").textContent = `Within ${NEARBY_KM} km of the M${state.near.mag.toFixed(1)}, ${state.near.place}`;
+  if (state.near) $("near-place").textContent = `Within ${dist(NEARBY_KM)} of the M${state.near.mag.toFixed(1)}, ${state.near.place}`;
+  d3.selectAll("#depth span").text((d) => d.label());
   $("plates").setAttribute("aria-pressed", state.showPlates);
   draw();
   saveLink();
@@ -126,8 +136,9 @@ function setupFilters() {
     update();
   });
   chip.append("i").style("background", (d) => `var(--${d.id})`);
-  chip.append("span").text((d) => d.label);
+  chip.append("span");
   $("near-clear").onclick = () => setNear(null);
+  d3.selectAll("#units button").on("click", function () { changeSetting("units", this.dataset.units); });
   $("plates").onclick = () => { state.showPlates = !state.showPlates; update(); };
   $("play").onclick = play;
   $("search").oninput = (e) => setQuery(e.target.value);

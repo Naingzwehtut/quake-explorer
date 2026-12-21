@@ -30,7 +30,7 @@ function drawList() {
       .attr("aria-label", (q) => `USGS page for ${q.place}`).text("USGS");
     return li;
   }).order().select("small").text((q) => `${fmtTime(q.time)}, ${state.sort === "nearest"
-    ? `${fmtN(Math.round(Core.distanceKm(q, state.home)))} km away` : `${Math.round(q.depth)} km deep`}`);
+    ? `${dist(Core.distanceKm(q, state.home))} away` : `${dist(q.depth)} deep`}`);
   markSelected();
 }
 const markSelected = () =>

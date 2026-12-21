@@ -21,18 +21,18 @@ function drawDetail() {
   const boundary = Core.nearestBoundary(q, PLATES.lines);
   const facts = [
     ["When", `${fmtTime(q.time)} your time`, fmtUtc(q.time)],
-    ["Depth", `${fmtN(Math.round(q.depth))} km`, { shallow: "Shallow", mid: "Intermediate", deep: "Deep" }[q.cls]],
-    ["Plates", `${boundary.km < 1 ? "Under 1" : fmtN(Math.round(boundary.km))} km from a boundary`,
+    ["Depth", dist(q.depth), { shallow: "Shallow", mid: "Intermediate", deep: "Deep" }[q.cls]],
+    ["Plates", `${capital(dist(boundary.km))} from a boundary`,
       `Between the ${boundary.plates.map((code) => PLATES.names[code]).join(" and ")} plates`],
     ...(q.alert ? [["Impact", `${q.alert[0].toUpperCase()}${q.alert.slice(1)} alert`, ALERTS[q.alert]]] : []),
     ...(q.tsunami ? [["Tsunami", "Flagged by the USGS", "It links to tsunami warning centres. This doesn't mean a tsunami happened."]] : []),
     ["Energy", `About ${Core.formatTons(Core.energyTons(q.mag))} of TNT`, "Estimated from the magnitude"],
-    ["Nearby", nearby.length ? `${plural(nearby.length)} within ${NEARBY_KM} km` : `No others within ${NEARBY_KM} km`,
+    ["Nearby", nearby.length ? `${plural(nearby.length)} within ${dist(NEARBY_KM)}` : `No others within ${dist(NEARBY_KM)}`,
       nearby.length ? `${stronger ? fmtN(stronger) : "None"} stronger than this one, in this period` : "In this period"],
     ...(q.mmi ?? q.cdi) != null ? [["Shaking", Core.shakingLabel(q.mmi ?? q.cdi),
       q.mmi != null ? "Strongest estimated by the USGS (Mercalli scale)" : "Strongest reported by people who felt it"]] : [],
     ["Felt by", q.felt ? `${fmtN(q.felt)} ${q.felt === 1 ? "person" : "people"}` : "No reports", "Reports sent to the USGS"],
-    ...(state.home ? [["From you", `${fmtN(Math.round(Core.distanceKm(q, state.home)))} km`]] : []),
+    ...(state.home ? [["From you", capital(dist(Core.distanceKm(q, state.home)))]] : []),
     ["Location", `${degrees(q.lat, "N", "S")}, ${degrees(q.lon, "E", "W")}`],
   ];
 

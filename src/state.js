@@ -6,10 +6,16 @@ const NEARBY_KM = 100;
 const CATALOG_LIMIT = 20000; // the most the USGS returns at once
 const REFRESH_MS = 5 * 60e3;
 const PLAY_MS = 18000; // time taken to replay the full month
+const SETTINGS_KEY = "quake-explorer-settings";
+const settings = Core.readSettings(localStorage.getItem(SETTINGS_KEY));
+const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+const dist = (km) => Core.formatDistance(km, settings.units);
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+
 const DEPTHS = [
-  { id: "shallow", label: "Shallow, under 70 km" },
-  { id: "mid", label: "70–300 km" },
-  { id: "deep", label: "Deep, over 300 km" },
+  { id: "shallow", label: () => `Shallow, under ${dist(70)}` },
+  { id: "mid", label: () => `${settings.units === "mi" ? "43–186 mi" : "70–300 km"}` },
+  { id: "deep", label: () => `Deep, over ${dist(300)}` },
 ];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const fmtShort = d3.timeFormat("%b %-d, %H:%M"), fmtLong = d3.timeFormat("%b %-d, %Y, %H:%M");

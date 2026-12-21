@@ -65,8 +65,11 @@ function drawDepths() {
   const [svg, W, H] = chart("#depths"), left = 44, top = 8, base = H - 22;
   const x = d3.scaleLinear([state.minMag, Math.max(state.minMag + 2, shown[0].mag + 0.2)], [left + 8, W - 8]);
   const y = d3.scaleLinear([0, 700], [top, base]);
-  rules(svg, [0, 200, 400, 600].map((d) => ({ x1: left, x2: W, y: y(d) })));
-  labels(svg, "ytick", [0, 200, 400, 600].map((d) => ({ x: left - 8, y: y(d), dy: "0.35em", anchor: "end", text: d ? d : "0 km" })));
+  // Ticks fall on round numbers of whichever unit is chosen.
+  const perUnit = settings.units === "mi" ? 1.609344 : 1;
+  const ticks = (settings.units === "mi" ? [0, 100, 200, 300, 400] : [0, 200, 400, 600]).map((v) => ({ v, km: v * perUnit }));
+  rules(svg, ticks.map((t) => ({ x1: left, x2: W, y: y(t.km) })));
+  labels(svg, "ytick", ticks.map((t) => ({ x: left - 8, y: y(t.km), dy: "0.35em", anchor: "end", text: t.v ? t.v : `0 ${settings.units}` })));
   labels(svg, "tick", x.ticks(6).map((m) => ({ x: x(m), y: H - 4, text: `M${m}` })));
   // One path per depth class: thousands of dots stay cheap as zero-length
   // strokes with round ends. The page color underneath separates them.

@@ -205,3 +205,16 @@ test("search finds countries by their current and former names", () => {
   assert.ok(turkey.search.includes(Core.fold("Türkiye")) && turkey.search.includes("turkey"));
   assert.ok(burma.search.includes("burma"));
 });
+
+test("formatDistance rounds and converts to miles", () => {
+  assert.equal(Core.formatDistance(1234.4, "km"), "1,234 km");
+  assert.equal(Core.formatDistance(100, "mi"), "62 mi");
+  assert.equal(Core.formatDistance(0.4, "km"), "under 1 km");
+});
+
+test("readSettings keeps only valid choices", () => {
+  assert.deepEqual(Core.readSettings('{"units":"mi","utc":true,"alerts":true}'), { units: "mi", utc: true, alerts: true });
+  assert.deepEqual(Core.readSettings('{"units":"feet","utc":"yes"}'), { units: "km", utc: false, alerts: false });
+  assert.deepEqual(Core.readSettings("not json"), { units: "km", utc: false, alerts: false });
+  assert.deepEqual(Core.readSettings(null), { units: "km", utc: false, alerts: false });
+});
