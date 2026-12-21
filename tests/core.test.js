@@ -140,3 +140,10 @@ test("parseQuakes keeps only known alert levels", () => {
   const [a, b, c] = parse(feature({ alert: "red", tsunami: 1 }), feature({ alert: "<b>", tsunami: 0 }), feature());
   assert.deepEqual([a.alert, a.tsunami, b.alert, b.tsunami, c.alert], ["red", true, null, false, null]);
 });
+
+test("shakingLabel names the Mercalli intensity", () => {
+  assert.equal(Core.shakingLabel(8.18), "VIII, severe");
+  assert.equal(Core.shakingLabel(1.2), "I, not felt");
+  assert.equal(Core.shakingLabel(10.4), "X, extreme");
+  assert.equal(Core.shakingLabel(null), null);
+});

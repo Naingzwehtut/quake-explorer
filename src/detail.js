@@ -29,6 +29,8 @@ function drawDetail() {
     ["Energy", `About ${Core.formatTons(Core.energyTons(q.mag))} of TNT`, "Estimated from the magnitude"],
     ["Nearby", nearby.length ? `${plural(nearby.length)} within ${NEARBY_KM} km` : `No others within ${NEARBY_KM} km`,
       nearby.length ? `${stronger ? fmtN(stronger) : "None"} stronger than this one, in this period` : "In this period"],
+    ...(q.mmi ?? q.cdi) != null ? [["Shaking", Core.shakingLabel(q.mmi ?? q.cdi),
+      q.mmi != null ? "Strongest estimated by the USGS (Mercalli scale)" : "Strongest reported by people who felt it"]] : [],
     ["Felt by", q.felt ? `${fmtN(q.felt)} ${q.felt === 1 ? "person" : "people"}` : "No reports", "Reports sent to the USGS"],
     ...(state.home ? [["From you", `${fmtN(Math.round(Core.distanceKm(q, state.home)))} km`]] : []),
     ["Location", `${degrees(q.lat, "N", "S")}, ${degrees(q.lon, "E", "W")}`],

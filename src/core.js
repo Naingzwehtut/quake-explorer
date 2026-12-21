@@ -31,10 +31,20 @@ const Core = (() => {
           mag: Math.round(p.mag * 10) / 10,
           alert: ["green", "yellow", "orange", "red"].includes(p.alert) ? p.alert : null,
           tsunami: p.tsunami === 1,
+          mmi: p.mmi ?? null, cdi: p.cdi ?? null,
           place, region, search: fold(`${place} ${region ?? ""}`), time: p.time, felt: p.felt || 0,
           url: String(p.url).startsWith("https://earthquake.usgs.gov/") ? p.url : null,
         };
       });
+  }
+
+  // Modified Mercalli intensity, as the USGS words it.
+  const SHAKING = ["not felt", "weak", "weak", "light", "moderate", "strong", "very strong", "severe", "violent", "extreme"];
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  function shakingLabel(mmi) {
+    if (mmi == null) return null;
+    const level = Math.min(10, Math.max(1, Math.round(mmi)));
+    return `${ROMAN[level - 1]}, ${SHAKING[level - 1]}`;
   }
 
   // Radiated energy from the Gutenberg-Richter relation, in tons of TNT.
@@ -145,7 +155,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;
