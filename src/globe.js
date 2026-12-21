@@ -103,7 +103,25 @@ function nearest(x, y) {
   return best;
 }
 
+// Turns the globe slowly until the reader takes over.
+let spinner = null;
+function setSpin(on) {
+  spinner?.stop();
+  spinner = null;
+  if (on) {
+    let last = 0;
+    spinner = d3.timer((t) => {
+      const [l, p] = projection.rotate();
+      projection.rotate([l + ((t - last) / 1000) * (6 / zoom), p]);
+      last = t;
+      draw();
+    });
+  }
+  $("spin").setAttribute("aria-pressed", on);
+}
+
 function flyTo(q) {
+  setSpin(false);
   const target = [-q.lon, Math.max(-60, Math.min(60, -q.lat)), 0];
   const spin = d3.select(canvas);
   if (calm.matches) { spin.interrupt(); projection.rotate(target); return draw(); }
@@ -128,7 +146,7 @@ function quakeTip(q, x, y) {
 function setupGlobe() {
   d3.select(canvas)
     .call(d3.drag()
-      .on("start", () => { d3.select(canvas).interrupt(); canvas.classList.add("dragging"); state.hovered = null; hideTip(); })
+      .on("start", () => { d3.select(canvas).interrupt(); setSpin(false); canvas.classList.add("dragging"); state.hovered = null; hideTip(); })
       .on("drag", (e) => rotateBy(e.dx, e.dy))
       .on("end", () => canvas.classList.remove("dragging")))
     .on("pointermove", (e) => {
@@ -145,12 +163,13 @@ function setupGlobe() {
     })
     .on("keydown", (e) => {
       const step = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
-      if (step) rotateBy(...step);
+      if (step) { setSpin(false); rotateBy(...step); }
       else if (e.key === "+" || e.key === "=") setZoom(zoom * 1.4);
       else if (e.key === "-") setZoom(zoom / 1.4);
       else return;
       e.preventDefault();
     });
+  $("spin").onclick = () => setSpin(!spinner);
   $("zoom-in").onclick = () => setZoom(zoom * 1.4);
   $("zoom-out").onclick = () => setZoom(zoom / 1.4);
 }
