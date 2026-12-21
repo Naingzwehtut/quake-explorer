@@ -7,8 +7,11 @@ const CATALOG_LIMIT = 20000; // the most the USGS returns at once
 const REFRESH_MS = 5 * 60e3;
 const PLAY_MS = 18000; // time taken to replay the full month
 const SETTINGS_KEY = "quake-explorer-settings";
-const settings = Core.readSettings(localStorage.getItem(SETTINGS_KEY));
-const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+// Some browsers block storage, for example in private windows. Settings then
+// last until the page is closed.
+const stored = (() => { try { return localStorage.getItem(SETTINGS_KEY); } catch { return null; } })();
+const settings = Core.readSettings(stored);
+const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* see above */ } };
 const dist = (km) => Core.formatDistance(km, settings.units);
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
