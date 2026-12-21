@@ -50,12 +50,8 @@ function drawDetail() {
   if (nearby.length) drawNearby(root, q, nearby);
 
   const links = root.append("div").attr("class", "links");
-  links.append("button").text("Copy link").on("click", async function () {
-    writeLink();
-    let done = true;
-    try { await navigator.clipboard.writeText(location.href); } catch { done = false; }
-    this.textContent = done ? "Copied" : "Copy it from the address bar";
-  });
+  links.append("button").text(canShare ? "Share" : "Copy link")
+    .on("click", function () { shareView(this, `M${q.mag.toFixed(1)} earthquake, ${q.place}`); });
   if (q.url) {
     links.append("a").attr("href", q.url).attr("target", "_blank").attr("rel", "noopener").text("USGS page");
     // The USGS collects "Did you feel it?" reports for every event, old ones included.

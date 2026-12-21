@@ -148,6 +148,7 @@ function setupFilters() {
   $("search").oninput = (e) => setQuery(e.target.value);
   d3.selectAll("#sort button").on("click", function () { setSort(this.dataset.sort); });
   $("csv").onclick = downloadCsv;
+  $("share").onclick = function () { shareView(this, `Quake Explorer: ${$("count").textContent} ${$("summary").textContent}`); };
   $("image").onclick = saveImage;
   $("help-open").onclick = () => $("help").showModal();
   $("more").onclick = () => { state.listAll = !state.listAll; drawList(); };

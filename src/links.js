@@ -19,6 +19,23 @@ function writeLink() {
   if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname + location.search);
 }
 
+// Phones and some computers offer the system share sheet. Elsewhere the
+// link is copied instead.
+const canShare = typeof navigator.share === "function";
+
+async function shareView(button, title) {
+  writeLink();
+  if (canShare) {
+    try { await navigator.share({ title, url: location.href }); } catch { /* closed without sharing */ }
+    return;
+  }
+  const label = button.textContent;
+  let done = true;
+  try { await navigator.clipboard.writeText(location.href); } catch { done = false; }
+  button.textContent = done ? "Link copied" : "Copy it from the address bar";
+  setTimeout(() => { button.textContent = label; }, 2500);
+}
+
 // Anything missing or invalid in the link falls back to the default.
 async function openLink() {
   const link = new URLSearchParams(location.hash.slice(1));
