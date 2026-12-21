@@ -148,6 +148,7 @@ function setupFilters() {
   $("search").oninput = (e) => setQuery(e.target.value);
   d3.selectAll("#sort button").on("click", function () { setSort(this.dataset.sort); });
   $("csv").onclick = downloadCsv;
+  $("geojson").onclick = downloadGeoJson;
   $("share").onclick = function () { shareView(this, `Quake Explorer: ${$("count").textContent} ${$("summary").textContent}`); };
   $("image").onclick = saveImage;
   $("help-open").onclick = () => $("help").showModal();
@@ -175,6 +176,16 @@ function downloadCsv() {
     latitude: q.lat, longitude: q.lon, place: q.place, usgs_url: q.url ?? "",
   })), ["time_utc", "magnitude", "depth_km", "latitude", "longitude", "place", "usgs_url"]);
   saveFile(new Blob(["\ufeff", csv], { type: "text/csv" }), "quakes.csv"); // the mark makes Excel read accents correctly
+}
+
+// The same quakes as GeoJSON, for mapping tools such as QGIS or geojson.io.
+function downloadGeoJson() {
+  const features = shown.map((q) => ({
+    type: "Feature", id: q.id,
+    geometry: { type: "Point", coordinates: [q.lon, q.lat, -q.depth] },
+    properties: { mag: q.mag, place: q.place, time: new Date(q.time).toISOString(), depth_km: q.depth, url: q.url ?? null },
+  }));
+  saveFile(new Blob([JSON.stringify({ type: "FeatureCollection", features })], { type: "application/geo+json" }), "quakes.geojson");
 }
 
 function readColors() {
