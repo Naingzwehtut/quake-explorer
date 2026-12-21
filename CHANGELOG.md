@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5
+
+- A magnitude-frequency chart with the Gutenberg-Richter b-value.
+- Share this view, with the system share sheet where there is one.
+- Full-screen globe, with a button or the F key.
+- Download the quakes shown as GeoJSON.
+
 ## 2.4
 
 - Distances in kilometres or miles, and times in your time zone or UTC. Both are remembered between visits.
