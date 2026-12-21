@@ -1,0 +1,35 @@
+# Changelog
+
+## 2.3
+
+- Quake details show the USGS impact alert, the tsunami flag and the strongest shaking on the Mercalli scale.
+- Search finds countries by other names, such as Türkiye for Turkey.
+- The rules for shareable links are covered by tests, as is the order the page loads its scripts in.
+
+## 2.2
+
+- A chart of foreshocks and aftershocks for any quake, and a filter to show only the quakes around it.
+- Sort quakes by distance from you. Your location stays in the page.
+- Save the globe as an image. Your location is left out of it.
+- Install the page as an app. It opens without a connection, with saved data.
+
+## 2.1
+
+- Tectonic plate boundaries on the globe, from the PB2002 model, with a switch.
+- Quake details name the nearest plate boundary.
+
+## 2.0
+
+- Any period since 1900, with famous earthquakes built in.
+- Search by place, and sort by strongest or latest.
+- Full details for any quake: energy, depth, nearby quakes and felt reports.
+- Charts of magnitude, places, depth and energy.
+- The code is split into one file per part of the page, with automated tests that GitHub runs on every push.
+
+## 1.1
+
+- Shareable links, a check for new quakes every five minutes, keyboard shortcuts and CSV downloads.
+
+## 1.0
+
+- A realistic WebGL Earth with day, night and city lights, and the last 30 days of quakes from the USGS.
