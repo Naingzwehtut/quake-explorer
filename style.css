@@ -55,7 +55,7 @@ header h1 { margin-right: auto; }
 
 .filters { grid-area: filters; margin-top: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 #range, #mag, #sort { display: flex; gap: 18px; }
-#range, #mag { flex-wrap: wrap; }
+#range, #mag { flex-wrap: wrap; row-gap: 0; }
 .label { display: block; flex: 0 0 100%; color: var(--ink-2); font-size: 12px; }
 #range button, #mag button, #sort button { border-bottom: 1px solid transparent; }
 #range [aria-pressed=true], #mag [aria-pressed=true], #sort [aria-pressed=true] { border-bottom-color: var(--ink); }
@@ -159,8 +159,7 @@ dialog form button { color: var(--ink); text-decoration: underline; text-underli
   main { height: auto; min-height: 0; padding: 20px; overflow: visible; display: flex; flex-direction: column; }
   .globe { order: 1; position: relative; inset: auto; height: min(100vw, 560px); margin: 8px -20px; width: auto; }
   .globe::after { display: none; }
-  .intro { order: 0; }
-  #hint { position: static; order: 1; margin-top: 16px; }
+  #hint { position: static; margin-top: 16px; }
   #count { margin-top: 14px; font-size: 52px; }
   .time { order: 2; margin-top: 8px; gap: 12px; }
   .filters { order: 3; margin-top: 24px; }

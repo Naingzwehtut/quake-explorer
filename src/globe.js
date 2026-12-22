@@ -179,7 +179,7 @@ const HINT_KEY = "quake-explorer-hint-seen";
 function showHint() {
   try { if (localStorage.getItem(HINT_KEY)) return; } catch { /* storage is blocked, so show it */ }
   $("hint").textContent = matchMedia("(pointer: coarse)").matches
-    ? "Drag sideways to turn, pinch to zoom, tap a dot for details"
+    ? "Drag sideways to turn, pinch to zoom, tap a dot"
     : "Drag to turn, scroll to zoom, click a dot for details";
   $("hint").hidden = false;
 }
@@ -216,6 +216,7 @@ function setupPinch() {
 
 function setupGlobe() {
   showHint();
+  setupPinch(); // before d3.drag, which stops touch events from reaching later listeners
   d3.select(canvas)
     .call(d3.drag()
       .on("start", () => { d3.select(canvas).interrupt(); setSpin(false); canvas.classList.add("dragging"); state.hovered = null; hideTip(); })
@@ -243,7 +244,6 @@ function setupGlobe() {
       e.preventDefault();
     });
   setupWheel();
-  setupPinch();
   $("spin").onclick = () => setSpin(!spinner);
   // Not every browser can show part of a page full screen, iPhones among them.
   $("full").hidden = !document.fullscreenEnabled;
