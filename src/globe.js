@@ -189,12 +189,37 @@ function hideHint() {
   try { localStorage.setItem(HINT_KEY, "1"); } catch { /* see above */ }
 }
 
+// Two fingers zoom on a touchscreen. One finger still turns the globe or scrolls.
+let pinching = false;
+function setupPinch() {
+  let from = 0, zoomFrom = 1;
+  const spread = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  canvas.addEventListener("touchstart", (e) => {
+    pinching = e.targetTouches.length === 2;
+    if (!pinching) return;
+    e.preventDefault();
+    hideHint();
+    setSpin(false);
+    from = spread(e.targetTouches);
+    zoomFrom = zoom;
+  }, { passive: false });
+  canvas.addEventListener("touchmove", (e) => {
+    if (!pinching || e.targetTouches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    setZoom(zoomFrom * spread(e.targetTouches) / Math.max(1, from));
+  }, { passive: false });
+  // Stays on until every finger is up, or the globe would jump to the last one.
+  const end = (e) => { if (!e.touches.length) pinching = false; };
+  canvas.addEventListener("touchend", end);
+  canvas.addEventListener("touchcancel", end);
+}
+
 function setupGlobe() {
   showHint();
   d3.select(canvas)
     .call(d3.drag()
       .on("start", () => { d3.select(canvas).interrupt(); setSpin(false); canvas.classList.add("dragging"); state.hovered = null; hideTip(); })
-      .on("drag", (e) => { hideHint(); rotateBy(e.dx, e.dy); })
+      .on("drag", (e) => { if (pinching) return; hideHint(); rotateBy(e.dx, e.dy); })
       .on("end", () => canvas.classList.remove("dragging")))
     .on("pointermove", (e) => {
       if (e.buttons) return;
@@ -218,6 +243,7 @@ function setupGlobe() {
       e.preventDefault();
     });
   setupWheel();
+  setupPinch();
   $("spin").onclick = () => setSpin(!spinner);
   // Not every browser can show part of a page full screen, iPhones among them.
   $("full").hidden = !document.fullscreenEnabled;
