@@ -178,13 +178,26 @@ dialog form button { color: var(--ink); text-decoration: underline; text-underli
   /* A chosen quake's details come straight after the globe, ahead of the filters. */
   main:has(#detail:not([hidden])) .filters { order: 5; }
   #list { max-height: 420px; }
-  .zoom { position: absolute; right: -8px; bottom: 100%; }
+  .zoom { position: absolute; right: -8px; bottom: calc(100% + 4px); background: rgba(7, 9, 12, .7); border-radius: 6px; }
+  .zoom button { color: var(--ink); }
   #list li button, .filters button { min-height: 40px; }
   #analysis { grid-template-columns: minmax(0, 1fr); gap: 44px; padding: 48px 20px 32px; }
   footer { padding: 8px 20px 28px; }
 }
 
 #embed p { margin: 10px 0; }
+#safety p { margin-top: 10px; }
+/* Tightens the left column so a city's history fits on a small laptop. */
+@media (min-width: 901px) and (max-height: 760px) {
+  main:has(:is(#dates, #place-form):not([hidden])) {
+    padding-top: 18px;
+    & #count { margin-top: 4px; font-size: 44px; }
+    & #period { margin-top: 6px; }
+    & .filters { margin-top: 10px; gap: 2px; }
+    & .label { display: none; }
+    & #depth { margin-top: 0; }
+  }
+}
 #embed-code { width: 100%; padding: 10px; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 4px; font: 12px/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
 #embed-copy { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -196,4 +209,6 @@ dialog form button { color: var(--ink); text-decoration: underline; text-underli
 .embed .globe { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
 .embed #credit { display: block; grid-area: credit; font-size: 12px; color: var(--ink-2); }
 .embed #credit a { color: var(--ink); }
-.embed .zoom { position: static; }
+.embed .zoom { position: static; background: none; }
+.embed #window { white-space: nowrap; }
+@media (max-width: 480px) { .embed #window { visibility: hidden; white-space: normal; height: 0; margin: 0; overflow: hidden; } }

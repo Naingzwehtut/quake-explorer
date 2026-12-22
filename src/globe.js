@@ -24,9 +24,9 @@ function layoutGlobe() {
   // On wide screens leave room for the side columns and the timeline.
   const wide = matchMedia("(min-width: 901px)").matches;
   const floor = embedded ? 120 : wide ? 130 : 0;
-  const r = embedded ? Math.max(60, Math.min(w, h - floor) / 2 - 16) : wide ? Math.max(180, Math.min(w / 2 - 336, (h - floor) / 2 - 24)) : Math.min(w, h) / 2 - 16;
+  const r = embedded ? Math.max(60, Math.min(w, h - floor - 28) / 2 - 12) : wide ? Math.max(180, Math.min(w / 2 - 336, (h - floor) / 2 - 24)) : Math.min(w, h) / 2 - 16;
   size = { w, h, r, dpr };
-  projection.translate([w / 2, (h - floor) / 2]);
+  projection.translate([w / 2, (h - floor) / 2 + (embedded ? 18 : 0)]);
   setZoom(zoom);
 }
 function setZoom(z) {
