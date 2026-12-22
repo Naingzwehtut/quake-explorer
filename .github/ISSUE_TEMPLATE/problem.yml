@@ -1,0 +1,24 @@
+name: Report a problem
+description: Something is broken, wrong or confusing
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the view
+      description: The address bar holds the exact view. Copying it here helps a lot.
+      placeholder: https://naingzwehtut.github.io/quake-explorer/#...
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on an Android phone
+  - type: markdown
+    attributes:
+      value: A wrong magnitude, place or time comes from the USGS catalogue. Please report those to the USGS from the quake's own page.
