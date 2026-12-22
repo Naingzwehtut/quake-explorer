@@ -20,6 +20,16 @@ const Core = (() => {
   // Countries the USGS names differently from what people may search for.
   const OTHER_NAMES = { Turkey: "Türkiye", Myanmar: "Burma", Eswatini: "Swaziland", Czechia: "Czech Republic" };
 
+  // The USGS catalogue has lost some letters, so Ōfunato arrives as "?funato".
+  // These are the real names; anything not listed is left as it came.
+  const REPAIRS = new Map(("Shizunai-furukawachō|Shingū|Onagawa Chō|Ōfunato|Ōarai|Ōhara|Itō|Tōgane|Narutō|Ōme|Ōyama|Ōtsuchi|Tōno|Honchō|Maebaru-chūō|"
+    + "Tōkamachi|Tennō|Shinjō|Chōfu|Kōya|Kukichūō|Yōkaichiba|Ryōtsu-minato|Jōetsu|Shōbara|Fukuechō|Ōtsuki|Ōiso|Sŭngjibaegam|Imphāl|"
+    + "Nurdağı|Doğanyol|Sultandağı|Doğubayazıt|Altınoluk|Taraklı|Ayvacık|Bayındır|Kaş|Khāsh|Zābol|Dārāb|Kangāvar|Harsīn|Bābol|Dāmghān|Salmās|"
+    + "Farkhār|Rustāq|Khandūd|Nahrīn|Bāmyān|Muzaffarābād|Uttarkāshi|Joshīmath|Kohīma|Manāli|Pāsighāt|Bāgeshwar|Dhamār|Kēng Tung")
+    .split("|").map((name) => [name.replace(/[^\x00-\xff]/g, "?"), name]));
+  const repair = (place) => (place.includes("?")
+    ? place.replace(/^(.* of )?([^,]+)/, (all, before = "", name) => before + (REPAIRS.get(name) ?? name)) : place);
+
   function parseQuakes(geojson) {
     return geojson.features
       .filter((f) => f.properties.type === "earthquake" && f.properties.mag != null)
@@ -27,7 +37,7 @@ const Core = (() => {
         const [lon, lat, rawDepth] = f.geometry.coordinates;
         const p = f.properties;
         const depth = Math.max(0, rawDepth ?? 0);
-        const place = p.place || "Unknown location";
+        const place = repair(p.place || "Unknown location");
         const region = regionOf(place);
         return {
           id: f.id, lon, lat, depth, cls: depthClass(depth),

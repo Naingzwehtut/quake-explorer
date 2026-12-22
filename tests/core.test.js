@@ -318,3 +318,12 @@ test("embedCode can't be broken by what is in the address", () => {
   const code = Core.embedCode('https://x.test/?embed#q=a&b="><script>', "T");
   assert.ok(code.includes('src="https://x.test/?embed#q=a&amp;b=&quot;>&lt;script>"'));
 });
+
+test("damaged place names are repaired only when they are known", () => {
+  const name = (place) => parse(feature({ place }))[0];
+  assert.equal(name("5 km SSE of ?iso, Japan").place, "5 km SSE of Ōiso, Japan");
+  assert.equal(name("?funato, Japan").place, "Ōfunato, Japan");
+  assert.ok(name("26 km ENE of Nurda??, Turkey").search.includes("nurdag"));
+  assert.equal(name("9 km W of Zz?z, Japan").place, "9 km W of Zz?z, Japan");
+  assert.equal(name("Is this near Lima, Peru").place, "Is this near Lima, Peru");
+});
