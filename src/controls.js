@@ -9,7 +9,7 @@ function showPeriod() {
   $("dates").hidden = id !== "custom";
   if (id === "custom") { $("start").value = start; $("end").value = end; }
   d3.select("#mag").selectAll("button").data(Core.magnitudeChoices(floor)).join("button")
-    .text((m) => `M${m}+`)
+    .text((m) => `M${m}+`).attr("title", (m) => `Only quakes of magnitude ${m} or more`)
     .on("click", (e, m) => { state.minMag = m; drawTimeline(); update(); });
 }
 
@@ -77,13 +77,15 @@ function update(moveBrush = true) {
     return b === state.extent[1] && a === b - this.dataset.days * DAY;
   });
   d3.selectAll("#mag button").attr("aria-pressed", (m) => m === state.minMag);
-  d3.selectAll("#depth button").attr("aria-pressed", (d) => state.depths.has(d.id));
+  d3.selectAll("#depth button").attr("aria-pressed", (d) => state.depths.has(d.id))
+    .attr("title", (d) => (state.depths.has(d.id) ? "Click to hide these" : "Click to show these"));
   d3.selectAll("#zone button").attr("aria-pressed", function () { return (this.dataset.utc === "true") === settings.utc; });
   d3.selectAll("#units button").attr("aria-pressed", function () { return this.dataset.units === settings.units; });
   $("near").hidden = !state.near;
   if (state.near) $("near-place").textContent = `Within ${dist(NEARBY_KM)} of the M${state.near.mag.toFixed(1)}, ${state.near.place}`;
-  d3.selectAll("#depth span").text((d) => d.label());
+  d3.selectAll("#depth button span").text((d) => d.label());
   $("plates").setAttribute("aria-pressed", state.showPlates);
+  $("plates").title = state.showPlates ? "Click to hide these" : "Click to show these";
   draw();
   saveLink();
 }

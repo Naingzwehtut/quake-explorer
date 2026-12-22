@@ -205,7 +205,9 @@ function setupGlobe() {
   $("full").hidden = !document.fullscreenEnabled;
   $("full").onclick = toggleFull;
   document.addEventListener("fullscreenchange", () => {
-    $("full").setAttribute("aria-label", document.fullscreenElement ? "Leave full screen" : "Full screen");
+    const label = document.fullscreenElement ? "Leave full screen" : "Full screen";
+    $("full").setAttribute("aria-label", label);
+    $("full").title = label;
   });
   $("zoom-in").onclick = () => setZoom(zoom * 1.4);
   $("zoom-out").onclick = () => setZoom(zoom / 1.4);
