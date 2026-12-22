@@ -25,7 +25,11 @@
   </div>
 
   <section class="intro">
-    <h1>Quake Explorer</h1>
+    <header>
+      <h1>Quake Explorer</h1>
+      <button id="charts-link">Charts</button>
+      <button id="help-open">Help</button>
+    </header>
     <strong id="count">–</strong>
     <p id="summary" role="status">Loading earthquakes…</p>
     <select id="period" aria-label="Period"></select>
@@ -115,7 +119,6 @@
     <button id="csv">Download the quakes shown (CSV)</button>
     <button id="geojson">GeoJSON</button>
     <button id="image">Save the globe as an image</button>
-    <button id="help-open">Keyboard shortcuts</button>
   </div>
   <details>
     <summary>Counts as a table</summary>
@@ -124,7 +127,25 @@
 </footer>
 
 <dialog id="help" aria-labelledby="help-title">
-  <h2 id="help-title">Keyboard shortcuts</h2>
+  <form method="dialog"><h2 id="help-title">How to use Quake Explorer</h2><button>Close</button></form>
+  <ul>
+    <li>Drag the globe to turn it. Scroll or pinch to zoom.</li>
+    <li>Choose a dot, or a quake in the list, to see its details.</li>
+    <li>Drag across the bars under the globe to look at part of the period, then press Play to watch it unfold.</li>
+    <li>Pick a famous earthquake, or your own dates, from the menu at the top.</li>
+  </ul>
+  <h3>Reading the dots</h3>
+  <p>A bigger dot is a stronger quake. Its color shows how deep it was, from pale for shallow to dark orange for deep. Shallow quakes usually shake the ground harder.</p>
+  <h3>What the magnitude means</h3>
+  <dl>
+    <dt>Under 5.5</dt><dd>Often felt, with little or no damage</dd>
+    <dt>5.5 to 6</dt><dd>Slight damage to buildings</dd>
+    <dt>6.1 to 6.9</dt><dd>Can cause a lot of damage in populated areas</dd>
+    <dt>7 to 7.9</dt><dd>Major, with serious damage</dd>
+    <dt>8 and over</dt><dd>Great, and can destroy places near its center</dd>
+  </dl>
+  <p>Each whole step up releases about 32 times more energy.</p>
+  <h3>Keyboard shortcuts</h3>
   <dl>
     <dt><kbd>Space</kbd></dt><dd>Play or stop the replay</dd>
     <dt><kbd>/</kbd></dt><dd>Search places</dd>
@@ -133,9 +154,8 @@
     <dt><kbd>Esc</kbd></dt><dd>Clear the selected quake</dd>
     <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Turn the globe, once it has focus</dd>
     <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom, once the globe has focus. Scrolling over the globe also zooms.</dd>
-    <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+    <dt><kbd>?</kbd></dt><dd>Show this help</dd>
   </dl>
-  <form method="dialog"><button>Close</button></form>
 </dialog>
 
 <div id="tip" hidden></div>

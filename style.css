@@ -29,6 +29,8 @@ main > :not(.globe) { position: relative; z-index: 1; pointer-events: none; }
 main > :not(.globe) :is(button, a, ol, input, select, #timeline) { pointer-events: auto; }
 
 .intro { grid-area: intro; }
+header { display: flex; align-items: center; gap: 16px; }
+header h1 { margin-right: auto; }
 #count { display: block; margin-top: 24px; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
 #summary { margin-top: 8px; color: var(--ink-2); }
 
@@ -137,8 +139,12 @@ summary { cursor: pointer; }
 table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; font-weight: 400; padding: 4px 32px 4px 0; border-bottom: 1px solid var(--line); }
 
-dialog { background: var(--page); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 24px 28px; max-width: min(440px, 90vw); }
+dialog { background: var(--page); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 24px 28px; max-width: min(500px, 92vw); }
 dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+dialog ul { margin: 10px 0 0; padding-left: 18px; }
+dialog li { margin-bottom: 4px; }
+dialog h3 { margin: 22px 0 4px; font-size: 14px; font-weight: 600; }
 dialog dl { grid-template-columns: max-content 1fr; column-gap: 24px; margin: 14px 0 10px; }
 kbd { font: inherit; font-size: 13px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; }
 dialog form button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

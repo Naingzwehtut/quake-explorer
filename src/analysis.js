@@ -18,7 +18,7 @@ function chart(id, height = CHART_H) {
 
 function drawAnalysis() {
   if (state.playing) return; // drawn once when the replay ends
-  $("analysis").hidden = !shown.length;
+  $("analysis").hidden = $("charts-link").hidden = !shown.length;
   if (!shown.length) return;
   drawMagnitudes();
   drawRegions();

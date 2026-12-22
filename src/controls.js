@@ -154,6 +154,11 @@ function setupFilters() {
   $("share").onclick = function () { shareView(this, `Quake Explorer: ${$("count").textContent} ${$("summary").textContent}`); };
   $("image").onclick = saveImage;
   $("help-open").onclick = () => $("help").showModal();
+  $("help").onclick = (e) => { if (e.target === $("help")) $("help").close(); }; // a click outside the panel
+  $("charts-link").onclick = async () => {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    $("analysis").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
+  };
   $("more").onclick = () => { state.listAll = !state.listAll; drawList(); };
 }
 
