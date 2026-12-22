@@ -213,10 +213,15 @@ test("formatDistance rounds and converts to miles", () => {
 });
 
 test("readSettings keeps only valid choices", () => {
-  assert.deepEqual(Core.readSettings('{"units":"mi","utc":true,"alerts":true}'), { units: "mi", utc: true, alerts: true });
-  assert.deepEqual(Core.readSettings('{"units":"feet","utc":"yes"}'), { units: "km", utc: false, alerts: false });
-  assert.deepEqual(Core.readSettings("not json"), { units: "km", utc: false, alerts: false });
-  assert.deepEqual(Core.readSettings(null), { units: "km", utc: false, alerts: false });
+  assert.deepEqual(Core.readSettings('{"units":"mi","utc":true,"alerts":true}'), { units: "mi", utc: true, alerts: true, speed: 1 });
+  assert.deepEqual(Core.readSettings('{"units":"feet","utc":"yes"}'), { units: "km", utc: false, alerts: false, speed: 1 });
+  assert.deepEqual(Core.readSettings("not json"), { units: "km", utc: false, alerts: false, speed: 1 });
+  assert.deepEqual(Core.readSettings(null), { units: "km", utc: false, alerts: false, speed: 1 });
+});
+
+test("readSettings keeps a replay speed the page offers", () => {
+  assert.equal(Core.readSettings('{"speed":4}').speed, 4);
+  assert.equal(Core.readSettings('{"speed":1000}').speed, 1);
 });
 
 test("bValue recovers the slope of a Gutenberg-Richter sample", () => {

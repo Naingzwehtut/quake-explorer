@@ -47,6 +47,7 @@ const Core = (() => {
   }
 
   // Settings saved in the browser, with anything unknown replaced by the default.
+  const SPEEDS = [0.5, 1, 2, 4]; // for the replay
   function readSettings(text) {
     let saved = {};
     try { saved = JSON.parse(text) ?? {}; } catch { /* keep the defaults */ }
@@ -54,6 +55,7 @@ const Core = (() => {
       units: saved.units === "mi" ? "mi" : "km",
       utc: saved.utc === true,
       alerts: saved.alerts === true,
+      speed: SPEEDS.includes(saved.speed) ? saved.speed : 1,
     };
   }
 
@@ -258,7 +260,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { readSaved, savedHash, KM_PER_DEGREE, waveReach, waveArrival, compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { SPEEDS, readSaved, savedHash, KM_PER_DEGREE, waveReach, waveArrival, compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

@@ -103,6 +103,7 @@ dd small { display: block; font-size: 12px; }
 
 .time { grid-area: time; display: grid; grid-template-columns: 44px 1fr auto; gap: 20px; align-items: end; }
 .time > div { min-width: 0; }
+.play { display: flex; flex-direction: column; align-items: flex-start; }
 #play { text-align: left; color: var(--ink); min-height: 44px; }
 #window { color: var(--ink-2); text-align: center; margin-bottom: 4px; }
 .zoom { display: flex; }

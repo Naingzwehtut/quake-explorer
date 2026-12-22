@@ -120,17 +120,30 @@ function play() {
   const [a, b] = state.range;
   state.replay = [a, b]; // put back if the replay is stopped early
   const ms = Math.max(4000, PLAY_MS * (b - a) / (state.extent[1] - state.extent[0]));
-  let last = -Infinity;
+  let last = -Infinity, before = 0, at = 0; // `at` runs from 0 to 1
   $("play").textContent = "Stop";
   state.playing = d3.timer((t) => {
-    const done = t >= ms;
+    at += (t - before) / ms * settings.speed; // so the speed can change on the way
+    before = t;
+    const done = at >= 1;
     if (done) stopPlay();
-    state.range = [a, done ? b : a + (b - a) * t / ms];
+    state.range = [a, done ? b : a + (b - a) * at];
     if (done || t - last > 80) { last = t; update(); } else draw();
   });
 }
 
+function drawSpeed() {
+  $("speed").textContent = `${settings.speed === 0.5 ? "½" : settings.speed}×`;
+  $("speed").setAttribute("aria-label", `Replay speed: ${settings.speed} times`);
+}
+
 function setupFilters() {
+  drawSpeed();
+  $("speed").onclick = () => {
+    settings.speed = Core.SPEEDS[(Core.SPEEDS.indexOf(settings.speed) + 1) % Core.SPEEDS.length];
+    saveSettings();
+    drawSpeed();
+  };
   d3.selectAll("#range button").on("click", function () {
     stopPlay();
     state.range = [state.extent[1] - this.dataset.days * DAY, state.extent[1]];
