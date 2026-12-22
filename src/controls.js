@@ -22,6 +22,21 @@ const passes = (q) => q.mag >= state.minMag && state.depths.has(q.cls)
   && (!state.near || Core.distanceKm(q, state.near) <= NEARBY_KM)
   && (!state.query || q.search.includes(Core.fold(state.query)));
 
+function filtered() {
+  const [a, b] = state.playing ? state.replay : state.range;
+  return a !== state.extent[0] || b !== state.extent[1] || state.minMag !== defaultMag()
+    || state.depths.size < DEPTHS.length || Boolean(state.near || state.query);
+}
+
+function resetFilters() {
+  stopPlay();
+  state.range = [...state.extent];
+  state.minMag = defaultMag();
+  state.depths = new Set(DEPTHS.map((d) => d.id));
+  state.near = null;
+  setQuery("");
+}
+
 function setSort(sort) {
   if (sort === "nearest" && !state.home) return findHome();
   state.sort = sort;
@@ -81,6 +96,7 @@ function update(moveBrush = true) {
     .attr("title", (d) => (state.depths.has(d.id) ? "Click to hide these" : "Click to show these"));
   d3.selectAll("#zone button").attr("aria-pressed", function () { return (this.dataset.utc === "true") === settings.utc; });
   d3.selectAll("#units button").attr("aria-pressed", function () { return this.dataset.units === settings.units; });
+  $("reset").hidden = !filtered();
   $("near").hidden = !state.near;
   if (state.near) $("near-place").textContent = `Within ${dist(NEARBY_KM)} of the M${state.near.mag.toFixed(1)}, ${state.near.place}`;
   d3.selectAll("#depth button span").text((d) => d.label());
@@ -146,6 +162,7 @@ function setupFilters() {
   d3.selectAll("#zone button").on("click", function () { changeSetting("utc", this.dataset.utc === "true"); });
   d3.selectAll("#units button").on("click", function () { changeSetting("units", this.dataset.units); });
   $("plates").onclick = () => { state.showPlates = !state.showPlates; update(); };
+  $("reset").onclick = resetFilters;
   $("play").onclick = play;
   $("search").oninput = (e) => setQuery(e.target.value);
   d3.selectAll("#sort button").on("click", function () { setSort(this.dataset.sort); });

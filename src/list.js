@@ -11,7 +11,11 @@ function drawList() {
   if (!top.length) {
     const li = document.createElement("li");
     li.className = "empty";
-    li.textContent = "No quakes match these filters.";
+    li.textContent = "No quakes match these filters. ";
+    const reset = document.createElement("button");
+    reset.textContent = "Reset filters";
+    reset.onclick = resetFilters;
+    li.append(reset);
     return $("list").replaceChildren(li);
   }
   d3.select("#list").selectAll("li.empty").remove();
