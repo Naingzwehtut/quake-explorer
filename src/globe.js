@@ -4,7 +4,7 @@ const canvas = $("globe");
 const ctx = canvas.getContext("2d");
 const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
 const geo = d3.geoPath(projection, ctx);
-const land = topojson.feature(WORLD, WORLD.objects.land); // only drawn without WebGL
+const land = topojson.feature(WORLD, WORLD.objects.land); // drawn until the imagery arrives, or without WebGL
 const plateLines = { type: "MultiLineString", coordinates: PLATES.lines.map((line) => line.points) };
 
 // Periods that hold only large quakes use smaller dots, or they would all overlap.
@@ -47,7 +47,7 @@ function paint() {
   if (!earth?.draw(projection, state.extent?.[1] ?? Date.now(), size.dpr)) {
     const fill = (shape, color) => { ctx.beginPath(); geo(shape); ctx.fillStyle = color; ctx.fill(); };
     fill({ type: "Sphere" }, colors.ocean);
-    if (!earth || earth.failed) fill(land, colors.land); // a plain map instead of imagery
+    fill(land, colors.land);
   }
 
   if (state.showPlates) {

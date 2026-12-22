@@ -6,17 +6,8 @@ async function fetchFeed() {
   return res.json();
 }
 
-// The saved copy is large, so it is only downloaded when it's needed. A script
-// tag is used because fetch can't read local files.
-function loadSnapshot() {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "data/snapshot.js";
-    script.onload = () => resolve(window.QUAKE_SNAPSHOT);
-    script.onerror = () => reject(new Error("The saved copy failed to load"));
-    document.head.append(script);
-  });
-}
+// The saved copy is large, so it is only downloaded when it's needed.
+const loadSnapshot = () => loadScript("data/snapshot.js").then(() => window.QUAKE_SNAPSHOT);
 
 async function fetchLive() {
   try {

@@ -2,8 +2,10 @@
 
 (async function start() {
   // Offline use needs a web address; a page opened from disk works offline already.
+  // It downloads every file again, so it waits until the page has what it needs.
   if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
-    navigator.serviceWorker.register("sw.js").catch((err) => console.warn("Offline use is unavailable:", err));
+    Promise.resolve(earth?.done).then(() => navigator.serviceWorker.register("sw.js"))
+      .catch((err) => console.warn("Offline use is unavailable:", err));
 
   readColors();
   setupGlobe();

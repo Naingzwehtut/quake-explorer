@@ -1,5 +1,6 @@
 // Realistic Earth, drawn on the GPU to line up exactly with d3.geoOrthographic.
-// createEarth(canvas, onReady) returns { draw, failed }, or null when WebGL 2 is missing.
+// createEarth(canvas, onReady) returns { draw, done }, or null when WebGL 2 is missing.
+// draw() returns false until the imagery has arrived.
 const EARTH_VERTEX = `#version 300 es
 in vec2 pos;
 void main() { gl_Position = vec4(pos, 0.0, 1.0); }`;
@@ -73,9 +74,21 @@ void main() {
   color = mix(sky, vec4(c, 1.0), inside);
 }`;
 
+// Large files are fetched this way so the page doesn't wait for them. A script
+// tag is used because fetch can't read local files.
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`${src} failed to load`));
+    document.head.append(script);
+  });
+}
+
 function createEarth(canvas, onReady) {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true });
-  if (!gl || !window.EARTH) return null;
+  if (!gl) return null;
 
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, EARTH_VERTEX], [gl.FRAGMENT_SHADER, EARTH_FRAGMENT]]) {
@@ -105,8 +118,9 @@ function createEarth(canvas, onReady) {
 
   let ready = false;
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
-  const maps = { dayMap: EARTH.day, nightMap: EARTH.night, heightMap: EARTH.height };
-  Promise.all(Object.entries(maps).map(async ([name, src], unit) => {
+  const done = loadScript("data/earth.js").then(() => Promise.all(Object.entries({
+    dayMap: EARTH.day, nightMap: EARTH.night, heightMap: EARTH.height,
+  }).map(async ([name, src], unit) => {
     const img = await createImageBitmap(await (await fetch(src)).blob()); // decodes off the main thread
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -116,15 +130,11 @@ function createEarth(canvas, onReady) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     gl.uniform1i(at(name), unit);
-  })).then(() => { ready = true; onReady(); }, (err) => {
-    console.error("Earth imagery failed to load:", err);
-    api.failed = true;
-    onReady();
-  });
+  }))).then(() => { ready = true; onReady(); }, (err) => console.error("Earth imagery failed to load, keeping the plain map:", err));
 
   const rad = Math.PI / 180;
-  const api = {
-    failed: false,
+  return {
+    done,
     draw(projection, time, dpr) {
       if (!ready) return false;
       const [x, y] = projection.translate();
@@ -139,7 +149,6 @@ function createEarth(canvas, onReady) {
       return true;
     },
   };
-  return api;
 }
 
 // Longitude and latitude where the sun is overhead (good to about a degree or
