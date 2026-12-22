@@ -15,9 +15,12 @@
 <meta property="og:url" content="https://naingzwehtut.github.io/quake-explorer/">
 <meta property="og:image" content="https://naingzwehtut.github.io/quake-explorer/screenshot.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:alt" content="A globe with earthquakes marked as dots along the edges of the tectonic plates">
+<link rel="canonical" href="https://naingzwehtut.github.io/quake-explorer/">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<noscript><p>Quake Explorer needs JavaScript. You can also see recent quakes on the <a href="https://earthquake.usgs.gov/earthquakes/map/">USGS map</a>.</p></noscript>
 <main>
   <div class="globe">
     <canvas id="earth" aria-hidden="true"></canvas>
@@ -73,7 +76,7 @@
       <button data-sort="strongest">Strongest</button><button data-sort="latest">Latest</button><button data-sort="nearest">Nearest</button><button data-sort="saved">Saved</button>
     </div>
     <ol id="list"></ol>
-    <button id="more"></button>
+    <button id="more" hidden></button>
     </div>
   </section>
 
@@ -123,6 +126,7 @@
 <footer>
   <p><span id="status"></span> Quakes smaller than about M4.5 are reported mostly for the United States, so M2.5+ overstates activity there. Day and night are shown for the end of the period. Times are in your time zone unless you choose UTC below.</p>
   <p>Data: <a href="https://earthquake.usgs.gov/earthquakes/feed/">USGS</a>. Earth imagery: NASA. Plate boundaries: <a href="https://github.com/fraxen/tectonicplates">Peter Bird (2003), Hugo Ahlenius and Nordpil</a>, under <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By</a>.</p>
+  <p>Quake Explorer is free, with no ads or tracking. It isn't a warning system. <a href="https://github.com/Naingzwehtut/quake-explorer/issues/new/choose">Report a problem or suggest something</a>, or see the <a href="https://github.com/Naingzwehtut/quake-explorer">source code</a>.</p>
   <div class="settings" role="group" aria-label="Settings">
     <div id="units" role="group" aria-label="Distances"><span>Distances</span><button data-units="km">Kilometres</button><button data-units="mi">Miles</button></div>
     <div id="zone" role="group" aria-label="Times"><span>Times</span><button data-utc="false">Your time zone</button><button data-utc="true">UTC</button></div>

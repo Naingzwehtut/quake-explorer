@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.8
+
+- The earthquake history within 300 km of a city since 1900, and how often strong quakes have come.
+- Advice on staying safe during and after an earthquake.
+- Embed the globe in another website.
+- Quakes appear much sooner on slow connections, because the satellite pictures now load after them.
+- Place names that the USGS catalogue has damaged, such as "?funato" for Ōfunato, are repaired.
+- A closer zoom.
+- A guide for contributors, and forms for reporting problems and suggesting ideas.
+
 ## 2.7
 
 - Watch the P and S waves of any quake spread over the globe, with their real timing.

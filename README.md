@@ -8,10 +8,22 @@ Earthquakes since 1900 on a realistic, interactive globe, built with D3 and WebG
 
 ![The 2011 Tōhoku earthquake in Quake Explorer](screenshot.jpg)
 
+## Who it's for
+
+- **Anyone curious about where they live:** see every M5+ quake recorded within 300 km of a city since 1900, such as [Tokyo](https://naingzwehtut.github.io/quake-explorer/#place=35.68,139.69&name=Tokyo%2C%20Japan)
+- **Teachers and students:** plate boundaries, seismic waves, aftershocks and the Gutenberg-Richter law, all with real data
+- **Writers and website owners:** link to an exact view, save a picture, or [embed the globe](#embed-it)
+
+It is free, has no ads or tracking, and needs no account.
+
+> Quake Explorer shows earthquakes after they happen. It is not a warning system, and past quakes don't predict future ones. For warnings, follow your local authorities.
+
 ## What it does
 
 - **Live:** the past 30 days from the USGS, checked for new quakes every five minutes
 - **History:** any dates since 1900, with famous earthquakes such as [Tōhoku 2011](https://naingzwehtut.github.io/quake-explorer/#period=tohoku-2011) and [every M7 since 1900](https://naingzwehtut.github.io/quake-explorer/#period=m7-1900) built in
+- **Near a city:** the earthquake history around 295 cities, or any latitude and longitude, and how often strong quakes have come
+- **Safety:** what to do during and after an earthquake, based on official guidance
 - **Globe:** satellite Earth with terrain shading, city lights, and day and night
 - **Plates:** tectonic plate boundaries, which can be switched off
 - **Details:** energy, nearest plate boundary, depth, nearby quakes and felt reports for any quake
@@ -30,6 +42,21 @@ Earthquakes since 1900 on a realistic, interactive globe, built with D3 and WebG
 
 Keyboard: press <kbd>?</kbd> on the page for help and the full list of shortcuts.
 
+## Embed it
+
+Set up the view you want, then choose **Embed on your website** at the bottom of the page and paste the code. It looks like this:
+
+```html
+<iframe src="https://naingzwehtut.github.io/quake-explorer/?embed#period=tohoku-2011" title="Quake Explorer" width="100%" height="480" style="border:0" loading="lazy"></iframe>
+```
+
+## How accurate it is
+
+- Magnitudes, places, depths and alerts come straight from the [USGS](https://earthquake.usgs.gov/). The USGS often revises recent quakes.
+- Worldwide records are dependable for M5 and over from about the 1970s. Before that, many smaller quakes are missing.
+- Energy is estimated from the magnitude alone.
+- Wave times come from the IASP91 Earth model and assume a shallow quake, so they are less exact for deep ones.
+
 ## Run it yourself
 
 Download the repository and open `index.html` in a browser. There is nothing to install or build.
@@ -39,6 +66,10 @@ To run the tests, use Node 22 or later:
 ```
 npm test
 ```
+
+## Contribute
+
+Problems and ideas are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How the code is organised
 
