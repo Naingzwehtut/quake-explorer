@@ -1,10 +1,11 @@
 // The list of quakes and the headline number.
 
+// The quakes shown, in the order of the list. `shown` is already strongest first.
+const ordered = () => (state.sort === "latest" ? d3.sort(shown, (q) => -q.time)
+  : state.sort === "nearest" ? d3.sort(shown, (q) => Core.distanceKm(q, state.home)) : shown);
+
 function drawList() {
-  // `shown` is already strongest first.
-  const ordered = state.sort === "latest" ? d3.sort(shown, (q) => -q.time)
-    : state.sort === "nearest" ? d3.sort(shown, (q) => Core.distanceKm(q, state.home)) : shown;
-  const top = ordered.slice(0, state.listAll ? LIST_LONG : LIST_SHORT);
+  const top = ordered().slice(0, state.listAll ? LIST_LONG : LIST_SHORT);
   d3.selectAll("#sort button").attr("aria-pressed", function () { return this.dataset.sort === state.sort; });
   $("more").hidden = shown.length <= LIST_SHORT;
   $("more").textContent = state.listAll ? "Show fewer" : `Show ${Math.min(LIST_LONG, shown.length)}`;
@@ -47,6 +48,15 @@ function pick(q) {
   drawDetail();
   draw();
   saveLink();
+}
+
+// Moves to the next or previous quake in the list, and around at the ends.
+function step(by) {
+  if (!shown.length) return;
+  const all = ordered(), at = all.indexOf(state.picked ? state.selected : null);
+  const q = all[at < 0 ? (by > 0 ? 0 : all.length - 1) : (at + by + all.length) % all.length];
+  pick(q);
+  flyTo(q);
 }
 
 function drawSummary() {

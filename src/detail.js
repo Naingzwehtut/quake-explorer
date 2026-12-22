@@ -38,7 +38,13 @@ function drawDetail() {
   ];
 
   const root = d3.select("#detail").html("");
-  root.append("button").attr("id", "back").text("← All quakes").on("click", () => { pick(null); $("search").focus(); });
+  const bar = root.append("div").attr("class", "bar");
+  bar.append("button").attr("id", "back").text("← All quakes").on("click", () => { pick(null); $("search").focus(); });
+  bar.append("span").attr("id", "position");
+  for (const [id, by, sign, label] of [["previous", -1, "‹", "Previous quake"], ["next", 1, "›", "Next quake"]])
+    bar.append("button").attr("id", id).attr("aria-label", label).attr("title", `${label} in the list`).text(sign)
+      .on("click", () => { step(by); $(id).focus(); }); // the button is drawn again for the new quake
+  drawPosition();
   root.append("strong").attr("class", "big").text(`M${q.mag.toFixed(1)}`);
   root.append("p").attr("class", "place").text(q.place);
   const dl = root.append("dl");
@@ -57,6 +63,14 @@ function drawDetail() {
     // The USGS collects "Did you feel it?" reports for every event, old ones included.
     links.append("a").attr("href", `${q.url}/tellus`).attr("target", "_blank").attr("rel", "noopener").text("Felt it? Tell the USGS");
   }
+}
+
+// "3 of 494", or nothing when the filters leave this quake out.
+function drawPosition() {
+  if (!$("position")) return;
+  const at = ordered().indexOf(state.selected);
+  $("position").textContent = at < 0 ? "" : `${fmtN(at + 1)} of ${fmtN(shown.length)}`;
+  $("previous").disabled = $("next").disabled = !shown.length || (at === 0 && shown.length === 1);
 }
 
 // When the surrounding quakes happened: foreshocks to the left of the marker,

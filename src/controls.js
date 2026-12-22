@@ -86,6 +86,7 @@ function update(moveBrush = true) {
     .sort((p, q) => q.mag - p.mag || q.time - p.time);
   drawSummary();
   drawList();
+  drawPosition();
   drawRange(moveBrush);
   drawAnalysis();
   d3.selectAll("#range button").attr("aria-pressed", function () {
@@ -188,6 +189,8 @@ function setupShortcuts() {
     if (!typing && e.key === "/") { e.preventDefault(); if (state.picked) pick(null); $("search").focus(); return; }
     if (!typing && (e.key === "s" || e.key === "S")) { setSpin(!spinner); return; }
     if (!typing && (e.key === "f" || e.key === "F")) { toggleFull(); return; }
+    if (!typing && (e.key === "n" || e.key === "N")) { step(1); return; }
+    if (!typing && (e.key === "p" || e.key === "P")) { step(-1); return; }
     // Space already does something on a focused button, link or summary.
     if (e.key === " " && !e.target.closest("button, a, summary, input, select")) { e.preventDefault(); if (!e.repeat) play(); }
     else if (e.key === "Escape" && e.target.id !== "search") { hideTip(); pick(null); }
