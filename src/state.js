@@ -21,6 +21,10 @@ const DEPTHS = [
   { id: "mid", label: () => `${settings.units === "mi" ? "43–186 mi" : "70–300 km"}` },
   { id: "deep", label: () => `Deep, over ${dist(300)}` },
 ];
+// With ?embed in the address, only the globe and the timeline are shown, for
+// use inside other websites.
+const embedded = new URLSearchParams(location.search).has("embed");
+document.documentElement.classList.toggle("embed", embedded);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // Formats in the reader's time zone, or in UTC when they choose it.
 const fmt = (spec) => (settings.utc ? d3.utcFormat : d3.timeFormat)(spec);

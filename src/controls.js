@@ -200,10 +200,11 @@ function setupFilters() {
   $("geojson").onclick = downloadGeoJson;
   $("share").onclick = function () { shareView(this, `Quake Explorer: ${$("count").textContent} ${$("summary").textContent}`); };
   $("image").onclick = saveImage;
-  for (const id of ["help", "safety"]) {
-    $(`${id}-open`).onclick = () => $(id).showModal();
+  for (const id of ["help", "safety", "embed"]) {
+    $(`${id}-open`).onclick = id === "embed" ? openEmbed : () => $(id).showModal();
     $(id).onclick = (e) => { if (e.target === $(id)) $(id).close(); }; // a click outside the panel
   }
+  $("embed-copy").onclick = copyEmbed;
   $("charts-link").onclick = async () => {
     if (document.fullscreenElement) await document.exitFullscreen();
     $("analysis").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });

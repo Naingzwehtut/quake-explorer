@@ -224,6 +224,12 @@ const Core = (() => {
     return `#start=${day(q.time - 7 * DAY_MS)}&end=${day(q.time + 7 * DAY_MS)}&${quake}`;
   }
 
+  // HTML for showing a view on another website.
+  function embedCode(url, title) {
+    const safe = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    return `<iframe src="${safe(url)}" title="${safe(title)}" width="100%" height="480" style="border:0" loading="lazy"></iframe>`;
+  }
+
   // The address for a view, holding only what differs from the default, for
   // example #days=7&mag=2.5&depth=shallow,mid&quake=us7000abcd
   function viewHash(v) {
@@ -297,7 +303,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { PLACE_KM, findPlace, pastRate, SPEEDS, readSaved, savedHash, KM_PER_DEGREE, waveReach, waveArrival, compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { embedCode, PLACE_KM, findPlace, pastRate, SPEEDS, readSaved, savedHash, KM_PER_DEGREE, waveReach, waveArrival, compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

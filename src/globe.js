@@ -23,8 +23,8 @@ function layoutGlobe() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // On wide screens leave room for the side columns and the timeline.
   const wide = matchMedia("(min-width: 901px)").matches;
-  const floor = wide ? 130 : 0;
-  const r = wide ? Math.max(180, Math.min(w / 2 - 336, (h - floor) / 2 - 24)) : Math.min(w, h) / 2 - 16;
+  const floor = embedded ? 120 : wide ? 130 : 0;
+  const r = embedded ? Math.max(60, Math.min(w, h - floor) / 2 - 16) : wide ? Math.max(180, Math.min(w / 2 - 336, (h - floor) / 2 - 24)) : Math.min(w, h) / 2 - 16;
   size = { w, h, r, dpr };
   projection.translate([w / 2, (h - floor) / 2]);
   setZoom(zoom);
@@ -170,7 +170,8 @@ function setupWheel() {
     if (e.timeStamp - last > 200) {
       const [x, y] = d3.pointer(e, canvas), [cx, cy] = projection.translate();
       const onGlobe = e.target === canvas && Math.hypot(x - cx, y - cy) <= projection.scale();
-      zooming = onGlobe && (pinch || (e.deltaY > 0 ? zoom > 1 : e.deltaY < 0 && zoom < MAX_ZOOM && scrollY < 1));
+      // Inside another page, plain scrolling always moves that page.
+      zooming = onGlobe && (pinch || (!embedded && (e.deltaY > 0 ? zoom > 1 : e.deltaY < 0 && zoom < MAX_ZOOM && scrollY < 1)));
     }
     last = e.timeStamp;
     if (!zooming) return;

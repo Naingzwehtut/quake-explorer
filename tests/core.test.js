@@ -313,3 +313,8 @@ test("pastRate says how often strong quakes came", () => {
   assert.equal(Core.pastRate([at(1980), at(1990), at(2000), at(2010), at(2020)], now), "5 quakes of M6 or more since 1973, about once every 10 years on average.");
   assert.equal(Core.pastRate(Array.from({ length: 150 }, () => at(2000)), now), "150 quakes of M6 or more since 1973, about 3 times a year on average.");
 });
+
+test("embedCode can't be broken by what is in the address", () => {
+  const code = Core.embedCode('https://x.test/?embed#q=a&b="><script>', "T");
+  assert.ok(code.includes('src="https://x.test/?embed#q=a&amp;b=&quot;>&lt;script>"'));
+});

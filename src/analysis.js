@@ -1,4 +1,4 @@
-// Four charts below the globe. They always describe the quakes being shown.
+// The charts below the globe. They always describe the quakes being shown.
 
 const CHART_H = 220;
 const compactTons = (v) => d3.format(".3~s")(v).replace("G", "B").replace("k", "K");
@@ -17,6 +17,7 @@ function chart(id, height = CHART_H) {
 }
 
 function drawAnalysis() {
+  if (embedded) return;
   if (state.playing) return; // drawn once when the replay ends
   $("analysis").hidden = $("charts-link").hidden = !shown.length;
   if (!shown.length) return;

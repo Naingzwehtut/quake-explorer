@@ -92,4 +92,5 @@ function drawSummary() {
   $("summary").textContent = shown.length
     ? `${shown.length === 1 ? "earthquake" : "earthquakes"} of M${state.minMag} or more${state.query ? ` matching “${state.query}”` : ""}${state.period.id === "place" ? ` within ${dist(Core.PLACE_KM)} of ${state.period.name} since 1900` : ""}. The strongest was M${shown[0].mag.toFixed(1)}.`
     : "earthquakes match these filters.";
+  if (embedded) $("credit-text").textContent = `${$("count").textContent} ${$("summary").textContent}`;
 }

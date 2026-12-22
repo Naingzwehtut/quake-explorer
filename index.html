@@ -24,6 +24,8 @@
     <canvas id="globe" tabindex="0" role="img" aria-label="Globe of earthquakes. Use the arrow keys to rotate and plus or minus to zoom. The same quakes are in the list."></canvas>
   </div>
 
+  <p id="credit"><a id="credit-link" href="./" target="_blank" rel="noopener">Quake Explorer</a> <span id="credit-text">Loading earthquakes…</span> Data: USGS.</p>
+
   <section class="intro">
     <header>
       <h1>Quake Explorer</h1>
@@ -129,6 +131,7 @@
   <p id="alert-note" role="status"></p>
   <div class="links">
     <button id="share">Share this view</button>
+    <button id="embed-open">Embed on your website</button>
     <button id="csv">Download the quakes shown (CSV)</button>
     <button id="geojson">GeoJSON</button>
     <button id="image">Save the globe as an image</button>
@@ -194,6 +197,13 @@
     <li>If you are trapped, cover your mouth, and send a text or bang on a pipe or wall.</li>
   </ul>
   <p>Based on advice from <a href="https://www.ready.gov/earthquakes" target="_blank" rel="noopener">Ready.gov</a>, the United States government's preparedness site. See also the <a href="https://www.earthquakecountry.org/step5/" target="_blank" rel="noopener">Earthquake Country Alliance</a> and <a href="https://www.tsunami.gov/" target="_blank" rel="noopener">US tsunami warnings</a>. Advice can differ where you live.</p>
+</dialog>
+
+<dialog id="embed" aria-labelledby="embed-title">
+  <form method="dialog"><h2 id="embed-title">Embed on your website</h2><button>Close</button></form>
+  <p>Paste this code into your page. It shows the globe and timeline as you see them now, free to use.</p>
+  <textarea id="embed-code" rows="5" readonly aria-label="Code to paste"></textarea>
+  <button id="embed-copy">Copy the code</button>
 </dialog>
 
 <div id="tip" hidden></div>

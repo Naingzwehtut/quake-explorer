@@ -16,6 +16,7 @@ function writeLink() {
     showPlates: state.showPlates, near: state.near?.id, query: state.query,
     quake: state.picked ? state.selected?.id : null,
   });
+  if (embedded) $("credit-link").href = location.pathname + hash; // this view, on the full page
   if (hash !== location.hash) history.replaceState(null, "", hash || location.pathname + location.search);
 }
 
@@ -34,6 +35,24 @@ async function shareView(button, title) {
   try { await navigator.clipboard.writeText(location.href); } catch { done = false; }
   button.textContent = done ? "Link copied" : "Copy it from the address bar";
   setTimeout(() => { button.textContent = label; }, 2500);
+}
+
+function openEmbed() {
+  writeLink();
+  const url = `${location.origin}${location.pathname}?embed${location.hash}`;
+  $("embed-code").value = Core.embedCode(url, "Quake Explorer: earthquakes on an interactive globe");
+  $("embed-copy").textContent = "Copy the code";
+  $("embed").showModal();
+}
+
+async function copyEmbed() {
+  $("embed-code").select();
+  try {
+    await navigator.clipboard.writeText($("embed-code").value);
+    $("embed-copy").textContent = "Copied";
+  } catch {
+    $("embed-copy").textContent = "Press Ctrl+C to copy";
+  }
 }
 
 // Anything missing or invalid in the link falls back to the default.
