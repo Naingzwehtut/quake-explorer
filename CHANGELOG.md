@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7
+
+- Watch the P and S waves of any quake spread over the globe, with their real timing.
+- Save quakes to a list that lasts between visits.
+- Step through the quakes with next and previous buttons, or the N and P keys.
+- Choose the replay speed, from half to four times.
+- Quake details compare the energy with Tōhoku 2011, and say when the first waves reach you if you share your location.
+
 ## 2.6
 
 - Labels on the filters, and an explanation of each button when you point at it.

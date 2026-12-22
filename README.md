@@ -16,13 +16,15 @@ Earthquakes since 1900 on a realistic, interactive globe, built with D3 and WebG
 - **Plates:** tectonic plate boundaries, which can be switched off
 - **Details:** energy, nearest plate boundary, depth, nearby quakes and felt reports for any quake
 - **Aftershocks:** a chart of the quakes around any quake, and a filter to show only those
+- **Seismic waves:** watch a quake's P and S waves spread over the globe, timed with the IASP91 Earth model
+- **Saved quakes:** keep a list of your own, stored only in your browser
 - **Nearest to you:** sort by distance from your location, which never leaves the page
 - **Alerts:** a notification for each new M6+ quake while the page is open
 - **Settings:** kilometres or miles, your time zone or UTC, remembered between visits
 - **Gutenberg-Richter chart:** how quickly quakes get rarer with size, with the b-value estimated from the data
 - **Analysis:** charts of magnitude, place, depth and energy for the quakes being shown
 - **Filters:** search by place, or narrow by time, magnitude and depth
-- **Replay:** Play runs through the selected window, with a ripple as each quake happens
+- **Replay:** Play runs through the selected window at the speed you choose, with a ripple as each quake happens
 - **Sharing:** the address always holds the exact view, and the quakes shown can be saved as CSV, or the globe as an image
 - **App:** install it from the browser; it also opens without a connection, with saved data
 
@@ -47,9 +49,10 @@ npm test
 | `src/data.js` | Loading from the USGS, refreshing, and the offline fallback |
 | `src/earth.js` | The WebGL Earth |
 | `src/globe.js` | Quake dots, rotation and zoom |
+| `src/waves.js` | The seismic waves of one quake |
 | `src/timeline.js` | The bar chart and its draggable window |
 | `src/list.js`, `src/detail.js` | The right-hand column |
-| `src/analysis.js` | The four charts below the globe |
+| `src/analysis.js` | The charts below the globe |
 | `src/image.js` | Saving the globe as a picture |
 | `src/links.js` | Reading and writing the address |
 | `src/controls.js` | Filters, replay, shortcuts, location and CSV |
