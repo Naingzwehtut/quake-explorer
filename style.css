@@ -28,6 +28,8 @@ main { position: relative; height: 100vh; height: 100dvh; min-height: 640px; pad
 main > :not(.globe) { position: relative; z-index: 1; pointer-events: none; }
 main > :not(.globe) :is(button, a, ol, input, select, #timeline) { pointer-events: auto; }
 
+#hint { position: absolute; left: 0; right: 0; bottom: 122px; text-align: center; transition: opacity .4s; }
+#hint.seen { opacity: 0; }
 .intro { grid-area: intro; }
 header { display: flex; align-items: center; gap: 16px; }
 header h1 { margin-right: auto; }
@@ -156,6 +158,8 @@ dialog form button { color: var(--ink); text-decoration: underline; text-underli
   main { height: auto; min-height: 0; padding: 20px; overflow: visible; display: flex; flex-direction: column; }
   .globe { order: 1; position: relative; inset: auto; height: min(100vw, 560px); margin: 8px -20px; width: auto; }
   .globe::after { display: none; }
+  .intro { order: 0; }
+  #hint { position: static; order: 1; margin-top: 16px; }
   #count { margin-top: 14px; font-size: 52px; }
   .time { order: 2; margin-top: 8px; gap: 12px; }
   .filters { order: 3; margin-top: 24px; }

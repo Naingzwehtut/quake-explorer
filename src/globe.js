@@ -164,6 +164,7 @@ function setupWheel() {
     }
     last = e.timeStamp;
     if (!zooming) return;
+    hideHint();
     e.preventDefault();
     const pixels = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
     d3.select(canvas).interrupt();
@@ -173,11 +174,27 @@ function setupWheel() {
   }, { passive: false });
 }
 
+// A one-line tip for first-time visitors, gone for good once they use the globe.
+const HINT_KEY = "quake-explorer-hint-seen";
+function showHint() {
+  try { if (localStorage.getItem(HINT_KEY)) return; } catch { /* storage is blocked, so show it */ }
+  $("hint").textContent = matchMedia("(pointer: coarse)").matches
+    ? "Drag sideways to turn, pinch to zoom, tap a dot for details"
+    : "Drag to turn, scroll to zoom, click a dot for details";
+  $("hint").hidden = false;
+}
+function hideHint() {
+  if ($("hint").hidden || $("hint").classList.contains("seen")) return;
+  $("hint").classList.add("seen"); // keeps its space, so the globe doesn't jump
+  try { localStorage.setItem(HINT_KEY, "1"); } catch { /* see above */ }
+}
+
 function setupGlobe() {
+  showHint();
   d3.select(canvas)
     .call(d3.drag()
       .on("start", () => { d3.select(canvas).interrupt(); setSpin(false); canvas.classList.add("dragging"); state.hovered = null; hideTip(); })
-      .on("drag", (e) => rotateBy(e.dx, e.dy))
+      .on("drag", (e) => { hideHint(); rotateBy(e.dx, e.dy); })
       .on("end", () => canvas.classList.remove("dragging")))
     .on("pointermove", (e) => {
       if (e.buttons) return;
@@ -189,6 +206,7 @@ function setupGlobe() {
     .on("click", (e) => {
       const q = nearest(...d3.pointer(e));
       pick(q);
+      if (q) hideHint();
       if (q) quakeTip(q, e.clientX, e.clientY);
     })
     .on("keydown", (e) => {
