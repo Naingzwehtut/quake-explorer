@@ -16,7 +16,7 @@ button:hover, [aria-pressed=true], [aria-current=true] { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
 
 main { position: relative; height: 100vh; height: 100dvh; min-height: 640px; padding: 28px 32px 20px; overflow: hidden;
-  display: grid; grid-template: "intro list" auto "filters list" 1fr "time time" auto / 230px 280px; justify-content: space-between; }
+  display: grid; grid-template: "intro list" auto "filters list" 1fr "time time" auto / 252px 280px; justify-content: space-between; }
 .globe, .globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #globe { cursor: grab; touch-action: pan-y; }
 #globe.dragging { cursor: grabbing; }
@@ -31,7 +31,7 @@ main > :not(.globe) :is(button, a, ol, input, select, #timeline) { pointer-event
 #hint { position: absolute; left: 0; right: 0; bottom: 122px; text-align: center; transition: opacity .4s; }
 #hint.seen { opacity: 0; }
 .intro { grid-area: intro; }
-header { display: flex; align-items: center; gap: 16px; }
+header { display: flex; align-items: center; gap: 14px; }
 header h1 { margin-right: auto; }
 #count { display: block; margin-top: 24px; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
 #summary { margin-top: 8px; color: var(--ink-2); }

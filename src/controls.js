@@ -200,8 +200,10 @@ function setupFilters() {
   $("geojson").onclick = downloadGeoJson;
   $("share").onclick = function () { shareView(this, `Quake Explorer: ${$("count").textContent} ${$("summary").textContent}`); };
   $("image").onclick = saveImage;
-  $("help-open").onclick = () => $("help").showModal();
-  $("help").onclick = (e) => { if (e.target === $("help")) $("help").close(); }; // a click outside the panel
+  for (const id of ["help", "safety"]) {
+    $(`${id}-open`).onclick = () => $(id).showModal();
+    $(id).onclick = (e) => { if (e.target === $(id)) $(id).close(); }; // a click outside the panel
+  }
   $("charts-link").onclick = async () => {
     if (document.fullscreenElement) await document.exitFullscreen();
     $("analysis").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
@@ -211,7 +213,7 @@ function setupFilters() {
 
 function setupShortcuts() {
   addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || $("help").open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
     const typing = e.target.closest("input, select, textarea");
     if (!typing && e.key === "?") { e.preventDefault(); $("help").showModal(); return; }
     // The search box is hidden while a quake is open, so go back to the list first.
