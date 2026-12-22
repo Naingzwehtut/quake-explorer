@@ -116,6 +116,7 @@ function stopPlay() {
 function play() {
   if (!state.period) return;
   if (state.playing) { stopPlay(); state.range = state.replay; return update(); }
+  stopWaves();
   const [a, b] = state.range;
   state.replay = [a, b]; // put back if the replay is stopped early
   const ms = Math.max(4000, PLAY_MS * (b - a) / (state.extent[1] - state.extent[0]));

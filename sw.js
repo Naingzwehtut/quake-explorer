@@ -7,7 +7,7 @@ const FILES = [
   "./", "style.css", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest",
   "vendor/d3.min.js", "vendor/topojson-client.min.js",
   ...["world", "plates", "earth", "snapshot"].map((name) => `data/${name}.js`),
-  ...["core", "earth", "state", "data", "tooltip", "globe", "timeline", "list", "detail", "analysis",
+  ...["core", "earth", "state", "data", "tooltip", "globe", "waves", "timeline", "list", "detail", "analysis",
     "image", "links", "controls", "main"].map((name) => `src/${name}.js`),
 ];
 

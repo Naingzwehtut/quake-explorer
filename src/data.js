@@ -49,6 +49,7 @@ let loadCount = 0;
 async function loadPeriod(period) {
   const turn = ++loadCount;
   stopPlay();
+  stopWaves();
   document.body.classList.add("loading");
   $("summary").textContent = `Loading ${period.label}…`;
   $("notice").textContent = "";

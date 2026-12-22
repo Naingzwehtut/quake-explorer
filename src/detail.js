@@ -33,7 +33,7 @@ function drawDetail() {
     ...(q.mmi ?? q.cdi) != null ? [["Shaking", Core.shakingLabel(q.mmi ?? q.cdi),
       q.mmi != null ? "Strongest estimated by the USGS (Mercalli scale)" : "Strongest reported by people who felt it"]] : [],
     ["Felt by", q.felt ? `${fmtN(q.felt)} ${q.felt === 1 ? "person" : "people"}` : "No reports", "Reports sent to the USGS"],
-    ...(state.home ? [["From you", capital(dist(Core.distanceKm(q, state.home)))]] : []),
+    ...(state.home ? [["From you", capital(dist(Core.distanceKm(q, state.home))), arrivalNote(Core.distanceKm(q, state.home))]] : []),
     ["Location", `${degrees(q.lat, "N", "S")}, ${degrees(q.lon, "E", "W")}`],
   ];
 
@@ -53,6 +53,10 @@ function drawDetail() {
     const dd = dl.append("dd").text(value);
     if (note) dd.append("small").text(note);
   }
+  const wave = root.append("div").attr("class", "nearby");
+  wave.append("p").attr("id", "wave-note");
+  wave.append("button").attr("id", "wave-play").on("click", () => (waves?.id === q.id ? stopWaves() : startWaves(q)));
+  drawWaveNote();
   if (nearby.length) drawNearby(root, q, nearby);
 
   const links = root.append("div").attr("class", "links");
@@ -63,6 +67,12 @@ function drawDetail() {
     // The USGS collects "Did you feel it?" reports for every event, old ones included.
     links.append("a").attr("href", `${q.url}/tellus`).attr("target", "_blank").attr("rel", "noopener").text("Felt it? Tell the USGS");
   }
+}
+
+function arrivalNote(km) {
+  const seconds = Core.waveArrival("P", km);
+  if (seconds == null) return "In the shadow of the Earth's core, where direct waves don't arrive";
+  return `First waves arrive after about ${seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`}`;
 }
 
 // "3 of 494", or nothing when the filters leave this quake out.

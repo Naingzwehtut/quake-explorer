@@ -247,3 +247,20 @@ test("compareEnergy puts a quake beside Tōhoku 2011", () => {
   assert.equal(Core.compareEnergy(5.1), "Tōhoku 2011 (M9.1) released 1 million times more");
   assert.equal(Core.compareEnergy(9.5), "4 times more than Tōhoku 2011 (M9.1)");
 });
+
+test("waves reach further with time, and stop at the core's shadow", () => {
+  assert.equal(Core.waveReach("P", 0), 0);
+  assert.equal(Math.round(Core.waveReach("P", 608)), 60);
+  assert.equal(Math.round(Core.waveReach("S", 1103)), 60);
+  assert.equal(Core.waveReach("P", 900), null);
+  for (let t = 10; t < 800; t += 10) {
+    assert.ok(Core.waveReach("P", t) > Core.waveReach("P", t - 10));
+    assert.ok(Core.waveReach("P", t) > Core.waveReach("S", t));
+  }
+});
+
+test("waveArrival is the reverse of waveReach", () => {
+  const km = 60 * Core.KM_PER_DEGREE;
+  assert.equal(Math.round(Core.waveArrival("P", km)), 608);
+  assert.equal(Core.waveArrival("P", 15000), null);
+});

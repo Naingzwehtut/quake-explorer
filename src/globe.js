@@ -73,6 +73,7 @@ function paint() {
     ctx.fillStyle = colors[q.cls]; ctx.fill();
     ctx.strokeStyle = colors.page; ctx.lineWidth = r > 4 ? 1.25 : 0.5; ctx.stroke();
   }
+  drawWaves();
   const home = state.home && locate(state.home);
   if (home) { // a small cross, so it can't be mistaken for a quake
     ctx.beginPath();

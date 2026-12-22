@@ -90,6 +90,22 @@ const Core = (() => {
 
   const distanceKm = (a, b) => d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371;
 
+  // Seconds for the first P and S waves to travel this many degrees over the
+  // surface, from a shallow quake. Calculated by tracing rays through the IASP91
+  // Earth model (Kennett and Engdahl, 1991). Past 98° the core blocks direct waves.
+  const WAVES = {
+    degrees: [0, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 98],
+    P: [0, 35, 76, 145, 213, 274, 325, 370, 414, 456, 497, 536, 573, 608, 642, 673, 703, 731, 757, 781, 804, 818],
+    S: [0, 62, 136, 259, 381, 501, 591, 670, 748, 824, 897, 969, 1037, 1103, 1166, 1226, 1283, 1337, 1388, 1436, 1480, 1506],
+  };
+  const KM_PER_DEGREE = 6371 * Math.PI / 180;
+  const waveScale = Object.fromEntries(["P", "S"].map((kind) => [kind, d3.scaleLinear(WAVES.degrees, WAVES[kind])]));
+
+  // How far a wave has got, in degrees, or null once the core blocks it.
+  const waveReach = (kind, seconds) => (seconds > WAVES[kind].at(-1) ? null : waveScale[kind].invert(seconds));
+  // Seconds until it arrives at a distance, or null in the core's shadow.
+  const waveArrival = (kind, km) => (km / KM_PER_DEGREE > 98 ? null : waveScale[kind](km / KM_PER_DEGREE));
+
   // The closest plate boundary to a place: { plates, km }.
   function nearestBoundary({ lon, lat }, lines) {
     const rad = Math.PI / 180;
@@ -223,7 +239,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { KM_PER_DEGREE, waveReach, waveArrival, compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

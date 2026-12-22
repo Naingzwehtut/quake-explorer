@@ -42,6 +42,7 @@ const markSelected = () =>
   d3.select("#list").selectAll("li:not(.empty) button").attr("aria-current", (q) => q === state.selected);
 
 function pick(q) {
+  if (waves && waves.id !== q?.id) stopWaves();
   state.selected = q;
   state.picked = Boolean(q);
   markSelected();
