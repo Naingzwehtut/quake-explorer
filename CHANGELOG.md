@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1
+
+- Zoom the globe with the mouse wheel or a trackpad pinch.
+
 ## 2.5
 
 - A magnitude-frequency chart with the Gutenberg-Richter b-value.

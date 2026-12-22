@@ -149,6 +149,30 @@ function quakeTip(q, x, y) {
   showTip(x, y, `M${q.mag.toFixed(1)}`, [q.place, fmtTime(q.time), `${dist(q.depth)} deep`]);
 }
 
+// The wheel zooms over the globe and scrolls the page everywhere else. Each
+// scroll gesture does one or the other from start to end, so the page doesn't
+// jump when the zoom reaches its limit. Fully zoomed out, scrolling down moves
+// the page as usual, so the globe never traps the reader.
+function setupWheel() {
+  let last = -Infinity, zooming = false;
+  addEventListener("wheel", (e) => {
+    const pinch = e.ctrlKey; // how browsers report a pinch on a trackpad
+    if (e.timeStamp - last > 200) {
+      const [x, y] = d3.pointer(e, canvas), [cx, cy] = projection.translate();
+      const onGlobe = e.target === canvas && Math.hypot(x - cx, y - cy) <= projection.scale();
+      zooming = onGlobe && (pinch || (e.deltaY > 0 ? zoom > 1 : e.deltaY < 0 && zoom < 5 && scrollY < 1));
+    }
+    last = e.timeStamp;
+    if (!zooming) return;
+    e.preventDefault();
+    const pixels = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
+    d3.select(canvas).interrupt();
+    state.hovered = null;
+    hideTip();
+    setZoom(zoom * Math.exp(-Math.max(-150, Math.min(150, pixels)) * (pinch ? 0.01 : 0.002)));
+  }, { passive: false });
+}
+
 function setupGlobe() {
   d3.select(canvas)
     .call(d3.drag()
@@ -175,6 +199,7 @@ function setupGlobe() {
       else return;
       e.preventDefault();
     });
+  setupWheel();
   $("spin").onclick = () => setSpin(!spinner);
   // Not every browser can show part of a page full screen, iPhones among them.
   $("full").hidden = !document.fullscreenEnabled;
