@@ -284,3 +284,32 @@ test("savedHash opens a period that holds the quake", () => {
   const first = Core.savedHash({ id: "x", time: Date.UTC(1900, 0, 3) }, now);
   assert.ok(Core.readPeriod(new URLSearchParams(first.slice(1)), now).id === "custom");
 });
+
+test("findPlace accepts a city with or without its country, accents or coordinates", () => {
+  globalThis.window = {};
+  require("../data/cities.js");
+  const { CITIES } = window;
+  assert.equal(Core.findPlace("tokyo", CITIES).name, "Tokyo, Japan");
+  assert.equal(Core.findPlace("Lima, Peru", CITIES).name, "Lima, Peru");
+  assert.equal(Core.findPlace("bogota", CITIES).name, "Bogotá, Colombia");
+  assert.deepEqual(Core.findPlace("-12.5, 100", CITIES), { name: "", lat: -12.5, lon: 100 });
+  for (const text of ["", "Atlantis", "95, 10"]) assert.equal(Core.findPlace(text, CITIES), null);
+  assert.equal(new Set(CITIES.map((c) => c.name)).size, CITIES.length);
+  for (const c of CITIES) assert.ok(Math.abs(c.lat) <= 90 && Math.abs(c.lon) <= 180, c.name);
+});
+
+test("a place in a link survives a round trip, and a bad one is ignored", () => {
+  const place = Core.readPeriod(new URLSearchParams({ place: "35.68,139.69", name: "Tokyo, Japan" }), NOW);
+  assert.deepEqual([place.id, place.floor, place.lat, place.name], ["place", 5, 35.68, "Tokyo, Japan"]);
+  const hash = Core.viewHash(view({ period: place, live: false, minMag: 5, defaultMag: 5 }));
+  assert.deepEqual(Core.readPeriod(new URLSearchParams(hash.slice(1)), NOW), place);
+  for (const bad of ["91,0", "1", "a,b", ","]) assert.equal(Core.readPeriod(new URLSearchParams({ place: bad }), NOW).id, "live");
+});
+
+test("pastRate says how often strong quakes came", () => {
+  const now = Date.UTC(2023, 0, 1), at = (year, mag = 6) => ({ mag, time: Date.UTC(year, 5, 1) });
+  assert.equal(Core.pastRate([at(1950), at(2000, 5.9)], now), "No quake of M6 or more since 1973.");
+  assert.equal(Core.pastRate([at(1990)], now), "One quake of M6 or more since 1973.");
+  assert.equal(Core.pastRate([at(1980), at(1990), at(2000), at(2010), at(2020)], now), "5 quakes of M6 or more since 1973, about once every 10 years on average.");
+  assert.equal(Core.pastRate(Array.from({ length: 150 }, () => at(2000)), now), "150 quakes of M6 or more since 1973, about 3 times a year on average.");
+});

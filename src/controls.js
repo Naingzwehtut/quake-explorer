@@ -7,6 +7,9 @@ function showPeriod() {
   drawSizeKey();
   $("range").hidden = !isLive();
   $("dates").hidden = id !== "custom";
+  $("place-form").hidden = id !== "place";
+  if (id === "place") $("place").value = state.period.name;
+  $("place-note").textContent = id === "place" ? `${Core.pastRate(state.quakes, state.extent[1])} This is a record of the past, not a forecast.` : "";
   if (id === "custom") { $("start").value = start; $("end").value = end; }
   d3.select("#mag").selectAll("button").data(Core.magnitudeChoices(floor)).join("button")
     .text((m) => `M${m}+`).attr("title", (m) => `Only quakes of magnitude ${m} or more`)
@@ -151,12 +154,24 @@ function setupFilters() {
   });
   const today = new Date().toISOString().slice(0, 10);
   $("start").max = $("end").max = today;
-  d3.select("#period").selectAll("option").data([...Core.PERIODS, { id: "custom", label: "Choose dates…" }]).join("option")
+  d3.select("#period").selectAll("option").data([Core.PERIODS[0], { id: "place", label: "Near a city, since 1900…" }, ...Core.PERIODS.slice(1), { id: "custom", label: "Choose dates…" }]).join("option")
     .attr("value", (p) => p.id).text((p) => p.label);
   $("period").onchange = (e) => {
     $("dates").hidden = e.target.value !== "custom";
+    $("place-form").hidden = e.target.value !== "place";
     if (e.target.value === "custom") $("start").focus();
+    else if (e.target.value === "place") { $("place").value = ""; $("place").focus(); }
     else choosePeriod(new URLSearchParams({ period: e.target.value }));
+  };
+  $("cities").replaceChildren(...CITIES.map((city) => new Option(city.name)));
+  $("place-form").onsubmit = (e) => {
+    e.preventDefault();
+    const found = Core.findPlace($("place").value, CITIES);
+    if (!found) {
+      $("notice").textContent = "That place isn't in the list. Try the nearest large city, or a latitude and longitude such as 35.7, 139.7.";
+      return;
+    }
+    choosePeriod(new URLSearchParams({ place: `${found.lat},${found.lon}`, name: found.name }));
   };
   $("dates").onsubmit = (e) => {
     e.preventDefault();

@@ -37,6 +37,7 @@ const state = {
   selected: null, hovered: null, playing: null, home: null, // the reader's position, kept in this page only
   near: null, // when set, only quakes around this one are shown
   listAll: false, showPlates: true,
+  closeUp: false, // zoomed in on a place
   query: "", sort: "strongest",
   picked: false, // true once the reader chooses a quake, so it belongs in the link
 };

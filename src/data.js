@@ -21,11 +21,12 @@ async function fetchLive() {
 const pastPeriods = new Map(); // history doesn't change, so keep what was fetched
 async function fetchHistory(period) {
   const iso = (t) => new Date(t).toISOString().slice(0, 19);
-  const key = `${period.start}/${period.end}/${period.floor}`;
+  const key = `${period.start}/${period.end}/${period.floor}/${period.lat}/${period.lon}`;
   if (!pastPeriods.has(key)) {
     const query = new URLSearchParams({
       format: "geojson", eventtype: "earthquake", orderby: "magnitude", limit: CATALOG_LIMIT,
       starttime: iso(period.from), endtime: iso(period.to), minmagnitude: period.floor,
+      ...(period.id === "place" ? { latitude: period.lat, longitude: period.lon, maxradiuskm: Core.PLACE_KM } : {}),
     });
     const res = await fetch(`${CATALOG}?${query}`, { signal: AbortSignal.timeout(45000) });
     if (!res.ok) throw new Error(`The USGS catalogue returned ${res.status}`);
@@ -70,6 +71,7 @@ function useData(data, period, saved) {
   $("status").textContent = saved
     ? `Live feed unavailable. Showing a saved copy from ${d3.timeFormat("%b %-d, %Y")(generated)}.`
     : isLive() ? `Live, updated ${fmtTime(generated)}${settings.utc ? " UTC" : ""}.`
+      : period.id === "place" ? `Quakes of M${period.floor} or more within ${dist(Core.PLACE_KM)} of ${period.name} from the USGS catalogue. Records before the 1970s miss many smaller quakes.`
       : `${period.label}: quakes of M${period.floor} or more from the USGS catalogue.`
         + (data.features.length >= CATALOG_LIMIT ? ` Only the strongest ${fmtN(CATALOG_LIMIT)} are included.` : "");
 }

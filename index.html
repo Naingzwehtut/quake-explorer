@@ -38,6 +38,12 @@
       <label>To <input id="end" type="date" min="1900-01-01" required></label>
       <button>Show</button>
     </form>
+    <form id="place-form" hidden>
+      <input id="place" list="cities" placeholder="City, such as Lima" aria-label="City, or latitude and longitude" autocomplete="off" required>
+      <datalist id="cities"></datalist>
+      <button>Show</button>
+    </form>
+    <p id="place-note"></p>
     <p id="notice" role="alert"></p>
     <p id="near" hidden><span id="near-place"></span> <button id="near-clear">Clear</button></p>
   </section>
@@ -139,6 +145,7 @@
     <li>Choose a dot, or a quake in the list, to see its details.</li>
     <li>Drag across the bars under the globe to look at part of the period, then press Play to watch it unfold.</li>
     <li>Open a quake to save it, or to watch its waves spread around the world.</li>
+    <li>Choose “Near a city” in the menu at the top to see its earthquake history.</li>
     <li>Pick a famous earthquake, or your own dates, from the menu at the top.</li>
   </ul>
   <h3>Reading the dots</h3>
@@ -171,6 +178,7 @@
 <script src="vendor/topojson-client.min.js"></script>
 <script src="data/world.js"></script>
 <script src="data/plates.js"></script>
+<script src="data/cities.js"></script>
 <script src="src/core.js"></script>
 <script src="src/earth.js"></script>
 <script src="src/state.js"></script>

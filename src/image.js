@@ -29,6 +29,7 @@ async function saveImage() {
   };
   write(`${fmtN(shown.length)} ${shown.length === 1 ? "earthquake" : "earthquakes"} of M${state.minMag} or more`, 22, 18, colors.ink, 600);
   write([from === to ? from : `${from} to ${to}`, state.query && `matching “${state.query}”`,
+    state.period.id === "place" && `within ${dist(Core.PLACE_KM)} of ${state.period.name}`,
     state.near && `within ${dist(NEARBY_KM)} of ${state.near.place}`].filter(Boolean).join(", "), 44, 13, colors.ink);
   write("Quake Explorer. Data: USGS. Imagery: NASA. Plates: Bird 2003, Ahlenius, Nordpil.", 66, 11, colors.ink);
 

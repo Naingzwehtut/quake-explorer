@@ -147,7 +147,7 @@ const Core = (() => {
 
   // Smallest magnitude to ask for, so a period stays within a few thousand quakes.
   const floorFor = (days) => (days <= 45 ? 2.5 : days <= 400 ? 4.5 : days <= 31 * 366 ? 6 : 7);
-  const magnitudeChoices = (floor) => ({ 2.5: [2.5, 4.5, 6], 4.5: [4.5, 6, 7], 6: [6, 7, 8], 7: [7, 7.5, 8] })[floor];
+  const magnitudeChoices = (floor) => ({ 2.5: [2.5, 4.5, 6], 4.5: [4.5, 6, 7], 5: [5, 6, 7], 6: [6, 7, 8], 7: [7, 7.5, 8] })[floor];
 
   // "2011-03-01" -> milliseconds, or NaN. Rejects dates such as February 31.
   function parseDay(text) {
@@ -161,9 +161,45 @@ const Core = (() => {
     return { id, focus, label: label ?? `${start} to ${end}`, start, end, from, to, floor: floor ?? floorFor((to - from) / DAY_MS) };
   }
 
+  // Everything known around one place, since 1900. The floor of M5 is about what
+  // seismographs worldwide have caught reliably since the 1970s.
+  const PLACE_KM = 300;
+  function makePlace(at, name, now) {
+    const [lat, lon] = (at ?? "").split(",").map((v) => (v.trim() ? Number(v) : NaN));
+    if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return null;
+    const label = (name ?? "").trim().slice(0, 60) || `${lat}, ${lon}`;
+    return { id: "place", lat, lon, name: label, label: `quakes near ${label}`, start: "1900-01-01", end: null,
+      from: Date.UTC(1900, 0, 1), to: now, floor: 5 };
+  }
+
+  // Finds a city by name, with or without the country, or reads "35.7, 139.7".
+  function findPlace(text, cities) {
+    const wanted = fold(text);
+    if (!wanted) return null;
+    const [, lat, lon] = wanted.match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/) ?? [];
+    if (lat) return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { name: "", lat: Number(lat), lon: Number(lon) } : null;
+    const names = cities.map((city) => [fold(city.name), city]);
+    return (names.find(([name]) => name === wanted) ?? names.find(([name]) => name.split(",")[0] === wanted)
+      ?? names.find(([name]) => name.startsWith(wanted)))?.[1] ?? null;
+  }
+
+  // How often strong quakes have come, in a sentence. Counts from 1973, when
+  // worldwide records become dependable at this size.
+  function pastRate(quakes, now, mag = 6) {
+    const n = quakes.filter((q) => q.mag >= mag && q.time >= Date.UTC(1973, 0, 1)).length;
+    const years = (now - Date.UTC(1973, 0, 1)) / (365.25 * DAY_MS);
+    if (n === 0) return `No quake of M${mag} or more since 1973.`;
+    if (n === 1) return `One quake of M${mag} or more since 1973.`;
+    const gap = years / n;
+    const often = gap < 0.75 ? `about ${Math.round(n / years)} times a year`
+      : Math.round(gap) === 1 ? "about once a year" : `about once every ${Math.round(gap)} years`;
+    return `${n} quakes of M${mag} or more since 1973, ${often} on average.`;
+  }
+
   // Reads ?period=... or ?start=...&end=... and falls back to the live feed.
   function readPeriod(params, now) {
     const live = { ...PERIODS[0], floor: 2.5 };
+    if (params.get("place")) return makePlace(params.get("place"), params.get("name"), now) ?? live;
     const known = PERIODS.find((p) => p.id === params.get("period"));
     if (known) return known.start ? makePeriod(known, now) : live;
     return makePeriod({ start: params.get("start"), end: params.get("end") ?? "" }, now) ?? live;
@@ -194,6 +230,7 @@ const Core = (() => {
     const minute = (t) => `${new Date(t).toISOString().slice(0, 16)}Z`;
     const parts = [];
     if (v.period.id === "custom") parts.push(`start=${v.period.start}&end=${v.period.end}`);
+    else if (v.period.id === "place") parts.push(`place=${v.period.lat},${v.period.lon}&name=${encodeURIComponent(v.period.name)}`);
     else if (v.period.id !== "live") parts.push(`period=${v.period.id}`);
     const [a, b] = v.range, [start, end] = v.extent;
     if (a !== start || b !== end) {
@@ -260,7 +297,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { SPEEDS, readSaved, savedHash, KM_PER_DEGREE, waveReach, waveArrival, compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { PLACE_KM, findPlace, pastRate, SPEEDS, readSaved, savedHash, KM_PER_DEGREE, waveReach, waveArrival, compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;

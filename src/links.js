@@ -51,7 +51,7 @@ async function openLink() {
     }
   }
 }
-const samePeriod = (a, b) => a.id === b.id && a.start === b.start && a.end === b.end;
+const samePeriod = (a, b) => a.id === b.id && a.start === b.start && a.end === b.end && a.lat === b.lat && a.lon === b.lon;
 
 const defaultMag = () => (isLive() ? 4.5 : state.period.floor);
 
@@ -78,5 +78,11 @@ function showView(link) {
   state.picked = Boolean(linked);
   markSelected();
   drawDetail();
-  if (state.selected) flyTo(state.selected);
+  // A place is only a small part of the globe, so go closer, and back out after.
+  const place = state.period.id === "place";
+  if (place) setZoom(6);
+  else if (state.closeUp) setZoom(1);
+  state.closeUp = place;
+  if (place && !linked) flyTo(state.period);
+  else if (state.selected) flyTo(state.selected);
 }

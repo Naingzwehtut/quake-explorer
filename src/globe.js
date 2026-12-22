@@ -8,10 +8,11 @@ const land = topojson.feature(WORLD, WORLD.objects.land); // drawn until the ima
 const plateLines = { type: "MultiLineString", coordinates: PLATES.lines.map((line) => line.points) };
 
 // Periods that hold only large quakes use smaller dots, or they would all overlap.
-const dotScale = () => ({ 6: 0.7, 7: 0.5 })[state.period?.floor] ?? 1;
+const dotScale = () => ({ 5: 0.7, 6: 0.7, 7: 0.5 })[state.period?.floor] ?? 1;
 const radius = (mag) => (0.8 + 0.42 * Math.max(0, mag - 2) ** 2) * dotScale();
 let size = { w: 0, h: 0, r: 0, dpr: 1 }, zoom = 1, frame = 0;
 
+const MAX_ZOOM = 8;
 const draw = () => { frame ||= requestAnimationFrame(paint); };
 const earth = createEarth($("earth"), draw);
 
@@ -29,7 +30,7 @@ function layoutGlobe() {
   setZoom(zoom);
 }
 function setZoom(z) {
-  zoom = Math.max(1, Math.min(5, z));
+  zoom = Math.max(1, Math.min(MAX_ZOOM, z));
   projection.scale(size.r * zoom);
   draw();
 }
@@ -74,8 +75,16 @@ function paint() {
     ctx.strokeStyle = colors.page; ctx.lineWidth = r > 4 ? 1.25 : 0.5; ctx.stroke();
   }
   drawWaves();
-  const home = state.home && locate(state.home);
-  if (home) { // a small cross, so it can't be mistaken for a quake
+  if (state.period?.id === "place") { // the edge of the search
+    ctx.beginPath();
+    geo(d3.geoCircle().center([state.period.lon, state.period.lat]).radius(Core.PLACE_KM / Core.KM_PER_DEGREE)());
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = colors.ink; ctx.lineWidth = 1.25; ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  for (const spot of [state.home, state.period?.id === "place" && state.period]) {
+    const home = spot && locate(spot);
+    if (!home) continue; // a small cross, so it can't be mistaken for a quake
     ctx.beginPath();
     ctx.moveTo(home[0] - 7, home[1]); ctx.lineTo(home[0] + 7, home[1]);
     ctx.moveTo(home[0], home[1] - 7); ctx.lineTo(home[0], home[1] + 7);
@@ -161,7 +170,7 @@ function setupWheel() {
     if (e.timeStamp - last > 200) {
       const [x, y] = d3.pointer(e, canvas), [cx, cy] = projection.translate();
       const onGlobe = e.target === canvas && Math.hypot(x - cx, y - cy) <= projection.scale();
-      zooming = onGlobe && (pinch || (e.deltaY > 0 ? zoom > 1 : e.deltaY < 0 && zoom < 5 && scrollY < 1));
+      zooming = onGlobe && (pinch || (e.deltaY > 0 ? zoom > 1 : e.deltaY < 0 && zoom < MAX_ZOOM && scrollY < 1));
     }
     last = e.timeStamp;
     if (!zooming) return;

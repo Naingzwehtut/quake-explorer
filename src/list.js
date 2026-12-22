@@ -90,6 +90,6 @@ function drawSummary() {
   $("count").textContent = fmtN(shown.length);
   $("csv").disabled = !shown.length;
   $("summary").textContent = shown.length
-    ? `${shown.length === 1 ? "earthquake" : "earthquakes"} of M${state.minMag} or more${state.query ? ` matching “${state.query}”` : ""}. The strongest was M${shown[0].mag.toFixed(1)}.`
+    ? `${shown.length === 1 ? "earthquake" : "earthquakes"} of M${state.minMag} or more${state.query ? ` matching “${state.query}”` : ""}${state.period.id === "place" ? ` within ${dist(Core.PLACE_KM)} of ${state.period.name} since 1900` : ""}. The strongest was M${shown[0].mag.toFixed(1)}.`
     : "earthquakes match these filters.";
 }
