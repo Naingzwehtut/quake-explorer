@@ -264,3 +264,18 @@ test("waveArrival is the reverse of waveReach", () => {
   assert.equal(Math.round(Core.waveArrival("P", km)), 608);
   assert.equal(Core.waveArrival("P", 15000), null);
 });
+
+test("readSaved skips damaged entries and fills in the depth class", () => {
+  const good = { id: "us1", place: "Somewhere", mag: 6, time: 1e12, depth: 100, lat: 1, lon: 2 };
+  assert.deepEqual(Core.readSaved(JSON.stringify([good, { id: "us2" }, null])), [{ ...good, cls: "mid" }]);
+  for (const text of [null, "not json", "{}", "null"]) assert.deepEqual(Core.readSaved(text), []);
+});
+
+test("savedHash opens a period that holds the quake", () => {
+  const now = Date.UTC(2026, 11, 22);
+  assert.equal(Core.savedHash({ id: "us1", time: now - 864e5 }, now), "#mag=2.5&quake=us1");
+  const old = Core.savedHash({ id: "a b", time: Date.UTC(2011, 2, 11) }, now);
+  assert.equal(old, "#start=2011-03-04&end=2011-03-18&mag=2.5&quake=a%20b");
+  const first = Core.savedHash({ id: "x", time: Date.UTC(1900, 0, 3) }, now);
+  assert.ok(Core.readPeriod(new URLSearchParams(first.slice(1)), now).id === "custom");
+});

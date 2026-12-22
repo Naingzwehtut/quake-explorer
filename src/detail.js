@@ -60,6 +60,12 @@ function drawDetail() {
   if (nearby.length) drawNearby(root, q, nearby);
 
   const links = root.append("div").attr("class", "links");
+  links.append("button").attr("aria-pressed", isSaved(q)).text(isSaved(q) ? "Saved" : "Save")
+    .attr("title", "Keeps this quake in the Saved list, in this browser only")
+    .on("click", function () {
+      toggleSaved(q);
+      d3.select(this).attr("aria-pressed", isSaved(q)).text(isSaved(q) ? "Saved" : "Save");
+    });
   links.append("button").text(canShare ? "Share" : "Copy link")
     .on("click", function () { shareView(this, `M${q.mag.toFixed(1)} earthquake, ${q.place}`); });
   if (q.url) {

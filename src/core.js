@@ -167,6 +167,25 @@ const Core = (() => {
     return makePeriod({ start: params.get("start"), end: params.get("end") ?? "" }, now) ?? live;
   }
 
+  // Saved quakes, as stored in the browser. Skips anything damaged.
+  function readSaved(text) {
+    let saved = [];
+    try { saved = JSON.parse(text); } catch { /* none */ }
+    if (!Array.isArray(saved)) return [];
+    return saved.filter((q) => q && typeof q.id === "string" && typeof q.place === "string"
+      && [q.mag, q.time, q.depth, q.lat, q.lon].every(Number.isFinite))
+      .map(({ id, place, mag, time, depth, lat, lon }) => ({ id, place, mag, time, depth, lat, lon, cls: depthClass(depth) }));
+  }
+
+  // The address that opens a saved quake: the live page if it is recent,
+  // otherwise the week either side of it.
+  function savedHash(q, now) {
+    const quake = `mag=2.5&quake=${encodeURIComponent(q.id)}`;
+    if (now - q.time < 29 * DAY_MS) return `#${quake}`;
+    const day = (t) => new Date(Math.max(Date.UTC(1900, 0, 1), t)).toISOString().slice(0, 10);
+    return `#start=${day(q.time - 7 * DAY_MS)}&end=${day(q.time + 7 * DAY_MS)}&${quake}`;
+  }
+
   // The address for a view, holding only what differs from the default, for
   // example #days=7&mag=2.5&depth=shallow,mid&quake=us7000abcd
   function viewHash(v) {
@@ -239,7 +258,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { KM_PER_DEGREE, waveReach, waveArrival, compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { readSaved, savedHash, KM_PER_DEGREE, waveReach, waveArrival, compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;
