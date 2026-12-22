@@ -73,6 +73,7 @@ function showView(link) {
   setQuery((link.get("q") ?? "").slice(0, 80));
   const linked = shown.find((q) => q.id === link.get("quake"));
   const { focus } = state.period;
+  if (link.get("quake") && !linked) $("notice").textContent = "The quake in this link isn't among the ones shown.";
   state.selected = linked ?? shown.find((q) => focus && q.search.includes(focus)) ?? shown[0] ?? null;
   state.picked = Boolean(linked);
   markSelected();
