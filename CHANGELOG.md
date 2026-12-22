@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6
+
+- Labels on the filters, and an explanation of each button when you point at it.
+- A Help panel that explains the globe, the dots and what each magnitude means.
+- A tip for first-time visitors on how to use the globe.
+- A Reset filters button, and a link to the charts.
+- Pinch to zoom on touchscreens.
+- On phones, a quake's details open right under the globe.
+
 ## 2.5.1
 
 - Zoom the globe with the mouse wheel or a trackpad pinch.

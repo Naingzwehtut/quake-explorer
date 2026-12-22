@@ -165,6 +165,8 @@ dialog form button { color: var(--ink); text-decoration: underline; text-underli
   .time { order: 2; margin-top: 8px; gap: 12px; }
   .filters { order: 3; margin-top: 24px; }
   .list { order: 4; margin-top: 28px; }
+  /* A chosen quake's details come straight after the globe, ahead of the filters. */
+  main:has(#detail:not([hidden])) .filters { order: 5; }
   #list { max-height: 420px; }
   .zoom { position: absolute; right: -8px; bottom: 100%; }
   #list li button, .filters button { min-height: 40px; }
