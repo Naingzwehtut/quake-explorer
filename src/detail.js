@@ -27,7 +27,7 @@ function drawDetail() {
       `Between the ${boundary.plates.map((code) => PLATES.names[code]).join(" and ")} plates`],
     ...(q.alert ? [["Impact", `${q.alert[0].toUpperCase()}${q.alert.slice(1)} alert`, ALERTS[q.alert]]] : []),
     ...(q.tsunami ? [["Tsunami", "Flagged by the USGS", "It links to tsunami warning centres. This doesn't mean a tsunami happened."]] : []),
-    ["Energy", `About ${Core.formatTons(Core.energyTons(q.mag))} of TNT`, "Estimated from the magnitude"],
+    ["Energy", `About ${Core.formatTons(Core.energyTons(q.mag))} of TNT`, ["Estimated from the magnitude", Core.compareEnergy(q.mag)].filter(Boolean).join(". ")],
     ["Nearby", nearby.length ? `${plural(nearby.length)} within ${dist(NEARBY_KM)}` : `No others within ${dist(NEARBY_KM)}`,
       nearby.length ? `${stronger ? fmtN(stronger) : "None"} stronger than this one, in this period` : "In this period"],
     ...(q.mmi ?? q.cdi) != null ? [["Shaking", Core.shakingLabel(q.mmi ?? q.cdi),

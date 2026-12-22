@@ -240,3 +240,10 @@ test("cumulativeCounts counts quakes at or above each step", () => {
   assert.deepEqual(rows.slice(0, 2), [{ mag: 4.5, n: 3 }, { mag: 4.6, n: 2 }]);
   assert.deepEqual(rows.at(-1), { mag: 5, n: 1 });
 });
+
+test("compareEnergy puts a quake beside Tōhoku 2011", () => {
+  assert.equal(Core.compareEnergy(9.1), null);
+  assert.equal(Core.compareEnergy(7.1), "Tōhoku 2011 (M9.1) released 1,000 times more");
+  assert.equal(Core.compareEnergy(5.1), "Tōhoku 2011 (M9.1) released 1 million times more");
+  assert.equal(Core.compareEnergy(9.5), "4 times more than Tōhoku 2011 (M9.1)");
+});

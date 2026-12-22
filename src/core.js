@@ -69,6 +69,16 @@ const Core = (() => {
   // Radiated energy from the Gutenberg-Richter relation, in tons of TNT.
   const energyTons = (mag) => 10 ** (1.5 * mag + 4.8) / 4.184e9;
 
+  // How a quake's energy compares with the 2011 Tōhoku quake, in words.
+  const TOHOKU = 9.1;
+  function compareEnergy(mag) {
+    const times = 10 ** (1.5 * Math.abs(mag - TOHOKU));
+    if (times < 1.05) return null;
+    const rounded = times < 10 ? Number(times.toFixed(1)) : Number(times.toPrecision(2));
+    const text = rounded >= 1e9 ? `${rounded / 1e9} billion` : rounded >= 1e6 ? `${rounded / 1e6} million` : rounded.toLocaleString("en-US");
+    return mag < TOHOKU ? `Tōhoku 2011 (M9.1) released ${text} times more` : `${text} times more than Tōhoku 2011 (M9.1)`;
+  }
+
   function formatTons(tons) {
     if (tons < 1) return "under 1 ton";
     const rounded = tons < 1000 ? Math.round(tons) : Number(tons.toPrecision(2));
@@ -213,7 +223,7 @@ const Core = (() => {
     return d3.sort(quakes, (q) => q.time).map((quake) => ({ quake, time: quake.time, total: (total += energyTons(quake.mag)) }));
   }
 
-  return { cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
+  return { compareEnergy, cumulativeCounts, bValue, formatDistance, readSettings, viewHash, shakingLabel, nearestBoundary, magnitudeBins, topRegions, energySteps, PERIODS, floorFor, magnitudeChoices, readPeriod, binFor, energyTons, formatTons, distanceKm, depthClass, fold, regionOf, parseQuakes };
 })();
 
 if (typeof module !== "undefined") module.exports = Core;
